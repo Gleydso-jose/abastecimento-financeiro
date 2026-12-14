@@ -151,7 +151,7 @@ body.trancado #bnav{display:none}
 </style>
 </head>
 <body class="trancado">
-<div id="lock"><div class="box"><h2>Abastecimento e financeiro</h2><p>Digite a senha para entrar.</p><div id="lockf"><input type="password" id="lockp" placeholder="Senha" autocomplete="off"><button type="button" id="lockb">Entrar</button></div><div class="err" id="locke"></div><div style="margin-top:18px;font-size:11px;color:#a39d92">v28</div></div></div>
+<div id="lock"><div class="box"><h2>Abastecimento e financeiro</h2><p>Digite a senha para entrar.</p><div id="lockf"><input type="password" id="lockp" placeholder="Senha" autocomplete="off"><button type="button" id="lockb">Entrar</button></div><div class="err" id="locke"></div><div style="margin-top:18px;font-size:11px;color:#a39d92">v29</div></div></div>
 <script>
 /* ============ SENHA DE ENTRADA ============ */
 const SEN0={salt:"34f05c2dfa927fbb54e9e6079072fe96",hash:"3858535b0ab38855a424a9d9f88e7a208b8cd083c1b7d8b30d2e2ee88424c2ae",it:150000};
@@ -205,7 +205,7 @@ function iniciaLock(){
   document.getElementById("lockp").addEventListener("keydown",ev=>{if(ev.key==="Enter"||ev.keyCode===13)tenta(ev)});
 }
 iniciaLock();
-window.addEventListener("error",ev=>{const er=document.getElementById("locke");if(er&&document.body.classList.contains("trancado")&&!er.textContent)er.textContent="Erro no sistema: "+(ev.message||"desconhecido")+" (v28)"});
+window.addEventListener("error",ev=>{const er=document.getElementById("locke");if(er&&document.body.classList.contains("trancado")&&!er.textContent)er.textContent="Erro no sistema: "+(ev.message||"desconhecido")+" (v29)"});
 </script>
 <header><h1>Abastecimento e financeiro das peças</h1><div id="aviso">carregando…</div></header>
 <nav id="nav"></nav>
@@ -500,7 +500,7 @@ function pnModeloCard(m,vs,pe){
   const barra=seg.map(x=>`<div title="${x[0]}" style="width:${(x[1]/tot*100).toFixed(1)}%;background:${x[2]}"></div>`).join("")+(lu>0?`<div title="Lucro" style="width:${(lu/tot*100).toFixed(1)}%;background:#2bb673"></div>`:"");
   const est=estTot(m.id),ritmo=q/pe.dias,cob=ritmo>0?Math.round(est/ritmo):null;
   return `<div class="card" style="margin-top:10px;padding:14px;border-left:6px solid ${lu<0?"#d93f2e":mg<S.config.margemAlvo/100-0.005?"#e0a800":"#2bb673"}">
-   <div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start"><div><div style="font-weight:700;font-size:16px"><span class="dot" style="background:${esc(m.cor)}"></span> ${esc(m.nome)}</div><div class="hint">preço de venda ${R(p)} · custo total ${R(c.total)}</div></div>
+   <div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start"><div><div style="font-weight:700;font-size:16px"><span class="dot" style="background:${esc(m.cor)}"></span> ${esc(m.nome)}</div><div class="hint">preço de venda ${R(p)} · custo total ${R(c.total)}</div><div class="hint">tecido por peça <b>${R(c.tec)}</b> (${N(cmEf(m,"M")/100,2)} m)</div></div>
     <div style="text-align:right"><div style="font-size:22px;font-weight:800" class="${lu<0?"bad":"ok"}">${R(lu)}</div><div class="hint">lucro por peça · ${P(mg)}</div></div></div>
    <div style="display:flex;height:14px;border-radius:7px;overflow:hidden;margin:10px 0 6px;background:#ece8e0">${barra}</div>
    <div style="display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12.5px">${seg.map(x=>`<span><span style="display:inline-block;width:9px;height:9px;border-radius:2px;background:${x[2]};margin-right:4px"></span>${x[0]} <b>${R(x[1])}</b></span>`).join("")}${lu>0?`<span><span style="display:inline-block;width:9px;height:9px;border-radius:2px;background:#2bb673;margin-right:4px"></span>Lucro <b>${R(lu)}</b></span>`:""}</div>
@@ -513,6 +513,18 @@ function pnMeses(){
   const mp={};for(const l of S.log){if(l.tipo!=="venda")continue;const k=l.t.slice(0,7);const o=mp[k]||(mp[k]={rec:0,lb:0,q:0});o.rec+=l.receita;o.lb+=l.receita-l.custoTotal-(l.imposto||0)-(l.comissao||0);o.q+=l.q}
   const h=hoje(),ks=[];let y=+h.slice(0,4),m=+h.slice(5,7);for(let i=0;i<6;i++){ks.unshift(y+"-"+String(m).padStart(2,"0"));m--;if(m<1){m=12;y--}}
   return ks.map(k=>[k,mp[k]||{rec:0,lb:0,q:0}])}
+function pnCustoPeca(){
+  const bloco=m=>{const c=custo(m),tc=tecidoDe(m),cm=cmEf(m,"M")/100;
+    const tam=TAMS.map(t=>`<span style="margin-right:10px">${t} <b>${R(custo(m,0,t).tec)}</b></span>`).join("");
+    return `<div style="padding:11px 0;border-top:1px solid var(--line)">
+     <div style="display:flex;justify-content:space-between;gap:10px;align-items:baseline"><b><span class="dot" style="background:${esc(m.cor)}"></span> ${esc(m.nome)}</b><b style="font-size:16px">${R(c.total)}</b></div>
+     <div style="margin-top:6px;padding:8px 10px;border-radius:10px;background:#f4ecdc"><div style="display:flex;justify-content:space-between;gap:8px"><b>Tecido por peça (M)</b><b>${R(c.tec)}</b></div>
+      <div class="hint" style="margin-top:2px">${tc?N(cm,2)+" m × "+R(tc.custo)+"/m ("+esc(tc.nome)+")":"sem tecido definido neste modelo"}</div>
+      <div class="hint" style="margin-top:2px">${tam}</div></div>
+     <div style="display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:6px;font-size:13.5px"><span>Aviamentos <b>${R(c.avi)}</b></span><span>Mão de obra <b>${R(c.mo)}</b></span><span>Extras <b>${R(c.extra)}</b></span></div></div>`};
+  return `<div class="card" style="margin-top:12px"><h3 style="margin:0 0 4px">Gasto por peça (tecido, aviamentos e mão de obra)</h3>
+   <div class="hint">Quanto custa fazer 1 peça de cada modelo, com os preços atuais dos insumos. O tecido já considera a perda e o tamanho.</div>
+   ${S.modelos.map(bloco).join("")}</div>`}
 function painelIndic(parte){
   const pe=pnPeriodo(),vs=S.log.filter(l=>l.tipo==="venda"&&l.t.slice(0,10)>=pe.ini);
   const q=vs.reduce((a,l)=>a+l.q,0),rb=vs.reduce((a,l)=>a+l.receita,0),cmv=vs.reduce((a,l)=>a+l.custoTotal,0),imp=vs.reduce((a,l)=>a+(l.imposto||0),0),com=vs.reduce((a,l)=>a+(l.comissao||0),0);
@@ -563,7 +575,7 @@ function painelIndic(parte){
     <div style="display:flex;justify-content:space-between;gap:10px"><b>Resultado de caixa ${pe.nome}</b><b class="${ent-sai<0?"bad":"ok"}">${R(ent-sai)}</b></div>
     <div class="hint" style="margin-top:4px">entrou ${R(ent)} − saiu ${R(sai)} (compras, contas pagas e outras saídas)</div></div>
    ${semVenda}
-   <div class="hint" style="margin-top:8px">Lucro bruto = vendas menos impostos, comissões e o custo dos insumos das peças vendidas. Lucro líquido = lucro bruto menos os custos fixos do período (configure em Preços e mercado).</div></div>`;
+   <div class="hint" style="margin-top:8px">Lucro bruto = vendas menos impostos, comissões e o custo dos insumos das peças vendidas. Lucro líquido = lucro bruto menos os custos fixos do período (configure em Preços e mercado).</div></div>${pnCustoPeca()}`;
   if(parte==="topo")return topo;
   return `
   <div class="grid g4">
