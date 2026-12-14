@@ -151,7 +151,7 @@ body.trancado #bnav{display:none}
 </style>
 </head>
 <body class="trancado">
-<div id="lock"><div class="box"><h2>Abastecimento e financeiro</h2><p>Digite a senha para entrar.</p><div id="lockf"><input type="password" id="lockp" placeholder="Senha" autocomplete="off"><button type="button" id="lockb">Entrar</button></div><div class="err" id="locke"></div><div style="margin-top:18px;font-size:11px;color:#a39d92">v30</div></div></div>
+<div id="lock"><div class="box"><h2>Abastecimento e financeiro</h2><p>Digite a senha para entrar.</p><div id="lockf"><input type="password" id="lockp" placeholder="Senha" autocomplete="off"><button type="button" id="lockb">Entrar</button></div><div class="err" id="locke"></div><div style="margin-top:18px;font-size:11px;color:#a39d92">v31</div></div></div>
 <script>
 /* ============ SENHA DE ENTRADA ============ */
 const SEN0={salt:"34f05c2dfa927fbb54e9e6079072fe96",hash:"3858535b0ab38855a424a9d9f88e7a208b8cd083c1b7d8b30d2e2ee88424c2ae",it:150000};
@@ -205,7 +205,7 @@ function iniciaLock(){
   document.getElementById("lockp").addEventListener("keydown",ev=>{if(ev.key==="Enter"||ev.keyCode===13)tenta(ev)});
 }
 iniciaLock();
-window.addEventListener("error",ev=>{const er=document.getElementById("locke");if(er&&document.body.classList.contains("trancado")&&!er.textContent)er.textContent="Erro no sistema: "+(ev.message||"desconhecido")+" (v30)"});
+window.addEventListener("error",ev=>{const er=document.getElementById("locke");if(er&&document.body.classList.contains("trancado")&&!er.textContent)er.textContent="Erro no sistema: "+(ev.message||"desconhecido")+" (v31)"});
 </script>
 <header><h1>Abastecimento e financeiro das peças</h1><div id="aviso">carregando…</div></header>
 <nav id="nav"></nav>
@@ -340,6 +340,7 @@ function migra(d){
       for(const l of bm.linhas){if(falta(l.insumoId))volta(l.insumoId);
         if(d.insumos.some(i=>i.id===l.insumoId)&&!m.linhas.some(z=>z.insumoId===l.insumoId)&&!(d.lixeira||[]).some(x=>x.ins&&x.ins.id===l.insumoId))m.linhas.push({insumoId:l.insumoId,qtd:l.qtd})}}
     if(rest.length)d._rep=[...new Set(rest)]}
+  for(const m of d.modelos){if(!d.insumos.some(i=>i.id===m.tecidoId)){const t=d.insumos.find(i=>i.tipo==="tecido");if(t)m.tecidoId=t.id}}
   // estoque antigo (por modelo) vira tamanho M
   for(const k of Object.keys(d.estoque)){const n=k.split("|").length;if(n<3){const nk=n===1?k+"|M|":k+"|";d.estoque[nk]=(d.estoque[nk]||0)+d.estoque[k];delete d.estoque[k]}}
   d.versao=2;return d;
@@ -764,6 +765,7 @@ function restauraPadrao(){
   for(const bm of b.modelos){const m=mod(bm.id);if(!m)continue;
     if(!ins(m.tecidoId)&&ins(bm.tecidoId))m.tecidoId=bm.tecidoId;
     for(const l of bm.linhas)if(ins(l.insumoId)&&!m.linhas.some(z=>z.insumoId===l.insumoId))m.linhas.push({insumoId:l.insumoId,qtd:l.qtd})}
+  for(const m of S.modelos){if(!ins(m.tecidoId)){const t=S.insumos.find(i=>i.tipo==="tecido");if(t)m.tecidoId=t.id}}
   mensagem=volt.length?"Restaurei: "+volt.join(", ")+". Também religuei esses insumos aos modelos padrão.":"Nenhum insumo padrão estava faltando.";salvar();render()}
 function estCartao(i,r){
   const nv=nivelIns(i,r),cs=comprasDe(i.id),ult=cs[cs.length-1],ant=cs[cs.length-2];
@@ -879,7 +881,7 @@ function prOk(){
   PR.f=null;salvar();render()}
 function prCartao(m){
   const q=estTot(m.id),cu=custo(m).total,nv=prNivel(m,q);
-  const v30=S.log.filter(l=>l.tipo==="venda"&&l.modeloId===m.id&&diasDesde(l.t)<=30).reduce((a,l)=>a+l.q,0),cob=v30>0?Math.round(q/(v30/30)):null;
+  const v31=S.log.filter(l=>l.tipo==="venda"&&l.modeloId===m.id&&diasDesde(l.t)<=30).reduce((a,l)=>a+l.q,0),cob=v31>0?Math.round(q/(v31/30)):null;
   const cs=[...new Set(chavesMod(m.id).filter(k=>S.estoque[k]!==0).map(k=>k.split("|")[2]))].sort();
   const grade=cs.length?cs.map(c=>`<div style="display:flex;justify-content:space-between;gap:8px;padding:4px 0;border-top:1px solid var(--line)"><span>${c?dotCor(c)+esc(c):"Sem cor"}</span><span>${TAMS.map(t=>`<span style="margin-left:10px;color:${est(m.id,t,c)<0?"#d93f2e":"inherit"}"><span class="hint">${t}</span> <b>${est(m.id,t,c)}</b></span>`).join("")}</span></div>`).join(""):`<div class="hint">Nenhuma peça em estoque.</div>`;
   const f=PR.f&&PR.f.mid===m.id?PR.f:null;const ativo=k=>f&&f.tipo===k?"sel":"";
@@ -1046,8 +1048,8 @@ function telaPecas(){
   const copt=optCores("");
   const semEst=S.modelos.filter(m=>chavesMod(m.id).length===0);
   const linhas=S.modelos.filter(m=>chavesMod(m.id).length>0).map(m=>{const q=estTot(m.id),cu=custo(m).total;
-    const v30=S.log.filter(l=>l.tipo==="venda"&&l.modeloId===m.id&&diasDesde(l.t)<=30).reduce((a,l)=>a+l.q,0);
-    const cob=v30>0?Math.round(q/(v30/30)):null;
+    const v31=S.log.filter(l=>l.tipo==="venda"&&l.modeloId===m.id&&diasDesde(l.t)<=30).reduce((a,l)=>a+l.q,0);
+    const cob=v31>0?Math.round(q/(v31/30)):null;
     const cs=[...new Set(chavesMod(m.id).map(k=>k.split("|")[2]))].sort();
     const sub=cs.map(c=>`<tr style="background:#faf8f3"><td style="padding-left:26px">${dotCor(c)}${esc(nomeCor(c))}</td>${TAMS.map(t=>`<td><input type="text" inputmode="numeric" data-b="est|${m.id}|${t}|${esc(c)}" value="${est(m.id,t,c)}" style="width:54px"></td>`).join("")}<td class="rt">${TAMS.reduce((a,t)=>a+est(m.id,t,c),0)}</td><td></td><td></td><td></td></tr>`).join("");
     return `<tr><td><span class="dot" style="background:${esc(m.cor)}"></span><b>${esc(m.nome)}</b></td>
