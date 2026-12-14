@@ -151,7 +151,7 @@ body.trancado #bnav{display:none}
 </style>
 </head>
 <body class="trancado">
-<div id="lock"><div class="box"><h2>Abastecimento e financeiro</h2><p>Digite a senha para entrar.</p><div id="lockf"><input type="password" id="lockp" placeholder="Senha" autocomplete="off"><button type="button" id="lockb">Entrar</button></div><div class="err" id="locke"></div><div style="margin-top:18px;font-size:11px;color:#a39d92">v29</div></div></div>
+<div id="lock"><div class="box"><h2>Abastecimento e financeiro</h2><p>Digite a senha para entrar.</p><div id="lockf"><input type="password" id="lockp" placeholder="Senha" autocomplete="off"><button type="button" id="lockb">Entrar</button></div><div class="err" id="locke"></div><div style="margin-top:18px;font-size:11px;color:#a39d92">v30</div></div></div>
 <script>
 /* ============ SENHA DE ENTRADA ============ */
 const SEN0={salt:"34f05c2dfa927fbb54e9e6079072fe96",hash:"3858535b0ab38855a424a9d9f88e7a208b8cd083c1b7d8b30d2e2ee88424c2ae",it:150000};
@@ -205,7 +205,7 @@ function iniciaLock(){
   document.getElementById("lockp").addEventListener("keydown",ev=>{if(ev.key==="Enter"||ev.keyCode===13)tenta(ev)});
 }
 iniciaLock();
-window.addEventListener("error",ev=>{const er=document.getElementById("locke");if(er&&document.body.classList.contains("trancado")&&!er.textContent)er.textContent="Erro no sistema: "+(ev.message||"desconhecido")+" (v29)"});
+window.addEventListener("error",ev=>{const er=document.getElementById("locke");if(er&&document.body.classList.contains("trancado")&&!er.textContent)er.textContent="Erro no sistema: "+(ev.message||"desconhecido")+" (v30)"});
 </script>
 <header><h1>Abastecimento e financeiro das peças</h1><div id="aviso">carregando…</div></header>
 <nav id="nav"></nav>
@@ -290,6 +290,7 @@ async function iniciar(){
     }
   }catch(e){dbRef=null;modoSalvo="navegador"}
   if(!carregado){const t=ls("get");if(t){try{S=migra(JSON.parse(t));carregado=true}catch(e){}}}
+  if(S._rep){mensagem="Recuperei os insumos que tinham sido apagados: "+S._rep.join(", ")+". Eles voltaram com estoque zerado. Confira o custo de cada um em Estoque → Insumos.";delete S._rep;salvar()}
   tab="painel";
   atualizaAviso();desenhaNav();render();
   carregaFotos();
@@ -330,6 +331,15 @@ function migra(d){
   for(const t of TAMS){if(d.config.fator[t]==null)d.config.fator[t]=b.config.fator[t]}
   d.insumos.forEach(i=>{if(i.prazo==null)i.prazo=7;if(i.cor==null)i.cor=""});
   d.modelos.forEach(completaFicha);
+  if(!d.reparo25){d.reparo25=true;const rest=[];
+    for(const bm of b.modelos){const m=d.modelos.find(x=>x.id===bm.id);if(!m)continue;
+      const falta=id=>id&&!d.insumos.some(i=>i.id===id)&&b.insumos.some(i=>i.id===id);
+      const volta=id=>{const x=b.insumos.find(i=>i.id===id);d.insumos.push(JSON.parse(JSON.stringify(x)));rest.push(x.nome)};
+      if(falta(bm.tecidoId)){volta(bm.tecidoId)}
+      if(bm.tecidoId&&d.insumos.some(i=>i.id===bm.tecidoId)&&!d.insumos.some(i=>i.id===m.tecidoId))m.tecidoId=bm.tecidoId;
+      for(const l of bm.linhas){if(falta(l.insumoId))volta(l.insumoId);
+        if(d.insumos.some(i=>i.id===l.insumoId)&&!m.linhas.some(z=>z.insumoId===l.insumoId)&&!(d.lixeira||[]).some(x=>x.ins&&x.ins.id===l.insumoId))m.linhas.push({insumoId:l.insumoId,qtd:l.qtd})}}
+    if(rest.length)d._rep=[...new Set(rest)]}
   // estoque antigo (por modelo) vira tamanho M
   for(const k of Object.keys(d.estoque)){const n=k.split("|").length;if(n<3){const nk=n===1?k+"|M|":k+"|";d.estoque[nk]=(d.estoque[nk]||0)+d.estoque[k];delete d.estoque[k]}}
   d.versao=2;return d;
@@ -524,6 +534,7 @@ function pnCustoPeca(){
      <div style="display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:6px;font-size:13.5px"><span>Aviamentos <b>${R(c.avi)}</b></span><span>Mão de obra <b>${R(c.mo)}</b></span><span>Extras <b>${R(c.extra)}</b></span></div></div>`};
   return `<div class="card" style="margin-top:12px"><h3 style="margin:0 0 4px">Gasto por peça (tecido, aviamentos e mão de obra)</h3>
    <div class="hint">Quanto custa fazer 1 peça de cada modelo, com os preços atuais dos insumos. O tecido já considera a perda e o tamanho.</div>
+   ${S.modelos.some(m=>!tecidoDe(m))?`<div class="al y" style="margin-top:8px">Há modelo sem tecido cadastrado, por isso o custo aparece zerado. <button class="sm pri" data-a="restPadrao" style="margin-left:6px">Restaurar insumos padrão</button></div>`:""}
    ${S.modelos.map(bloco).join("")}</div>`}
 function painelIndic(parte){
   const pe=pnPeriodo(),vs=S.log.filter(l=>l.tipo==="venda"&&l.t.slice(0,10)>=pe.ini);
@@ -779,7 +790,7 @@ function estCartao(i,r){
     <div class="f" style="flex:1 1 90px"><label>Mínimo</label><input type="text" inputmode="decimal" data-n="1" data-b="ins|${i.id}|min" value="${N(i.min,1)}"></div>
     <div class="f" style="flex:1 1 90px"><label>Prazo de entrega (dias)</label><input type="text" inputmode="numeric" data-n="1" data-b="ins|${i.id}|prazo" value="${N(i.prazo,0)}"></div>
     <div class="f" style="flex:1 1 100%"><label>Fornecedor principal</label><select data-b="ins|${i.id}|fornId"><option value="">—</option>${(S.fornecedores||[]).map(x=>`<option value="${x.id}" ${i.fornId===x.id?"selected":""}>${esc(x.nome)}</option>`).join("")}</select></div></div>
-    <div class="row" style="margin-top:8px"><button data-a="estEdit" data-id="${i.id}">Fechar</button><button class="lnk" data-a="delIns" data-id="${i.id}">excluir este insumo</button></div></div>`:"";
+    <div class="row" style="margin-top:8px"><button data-a="estEdit" data-id="${i.id}">Fechar</button>${S.modelos.some(m=>m.tecidoId===i.id||m.linhas.some(l=>l.insumoId===i.id))?`<span class="hint">em uso nos modelos (protegido)</span>`:`<button class="lnk" data-a="delIns" data-id="${i.id}">excluir este insumo</button>`}</div></div>`:"";
   const fp=(S.fornecedores||[]).find(x=>x.id===i.fornId);
   return `<div class="card" style="margin-top:10px;padding:14px;border-left:6px solid ${nv.cor}">
    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px"><div><div style="font-weight:700;font-size:16px">${i.tipo==="tecido"&&i.cor?dotCor(i.cor)+" ":""}${esc(i.nome)}</div><div class="hint">${esc(i.tipo)}${fp?" · "+esc(fp.nome):""}</div></div>
@@ -2097,7 +2108,8 @@ document.addEventListener("click",e=>{
   if(a==="delCor"){S.cores=S.cores.filter(c=>c!==k);salvar();return render()}
   if(a==="ajEst"){const m=mod($("#aj_m").value),t=$("#aj_t").value,c=$("#aj_c").value,q=Math.max(0,Math.floor(num($("#aj_q").value)));if(!m)return;S.estoque[K(m.id,t,c)]=q;log("ajuste",`Estoque de ${m.nome} (${t}, ${nomeCor(c)}) corrigido para ${q}`);mensagem="Estoque corrigido.";salvar();return render()}
   if(a==="addIns"){const n=$("#ni_n").value.trim();if(!n)return;const tp=$("#ni_t").value;S.insumos.push({id:"i_"+uid(),nome:n,tipo:tp,cor:tp==="tecido"?$("#ni_cor").value:"",un:$("#ni_u").value.trim()||"un",qtd:0,custo:num($("#ni_c").value),min:0,prazo:7});salvar();return render()}
-  if(a==="delIns"){const i=ins(id);if(i){S.lixeira=S.lixeira||[];const lin=[];S.modelos.forEach(m=>m.linhas.forEach(l=>{if(l.insumoId===id)lin.push({mid:m.id,qtd:l.qtd})}));S.lixeira.push({ins:JSON.parse(JSON.stringify(i)),linhas:lin,t:agora()});EST.edit=null}
+  if(a==="delIns"){const uso=S.modelos.filter(m=>m.tecidoId===id||m.linhas.some(l=>l.insumoId===id));if(uso.length){mensagem="Este insumo é usado em "+uso.map(m=>m.nome).join(", ")+" e não pode ser apagado, senão o custo por peça some. Para tirar do modelo, remova antes em Moldes → Modelos.";return render()}
+  const i=ins(id);if(i){S.lixeira=S.lixeira||[];const lin=[];S.modelos.forEach(m=>m.linhas.forEach(l=>{if(l.insumoId===id)lin.push({mid:m.id,qtd:l.qtd})}));S.lixeira.push({ins:JSON.parse(JSON.stringify(i)),linhas:lin,t:agora()});EST.edit=null}
     S.insumos=S.insumos.filter(i=>i.id!==id);S.modelos.forEach(m=>{m.linhas=m.linhas.filter(l=>l.insumoId!==id)});mensagem="Insumo apagado. Você pode restaurar no fim da página.";salvar();return render()}
   if(a==="lixRest"){const n=+id,x=(S.lixeira||[])[n];if(x){if(!ins(x.ins.id))S.insumos.push(x.ins);x.linhas.forEach(l=>{const m=mod(l.mid);if(m&&!m.linhas.some(z=>z.insumoId===x.ins.id))m.linhas.push({insumoId:x.ins.id,qtd:l.qtd})});S.lixeira.splice(n,1);mensagem="Insumo restaurado.";salvar();render()}return}
   if(a==="lixLimpa"){S.lixeira=[];salvar();return render()}
