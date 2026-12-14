@@ -149,7 +149,7 @@ body.trancado #bnav{display:none}
 </style>
 </head>
 <body class="trancado">
-<div id="lock"><div class="box"><h2>Abastecimento e financeiro</h2><p>Digite a senha para entrar.</p><div id="lockf"><input type="password" id="lockp" placeholder="Senha" autocomplete="off"><button type="button" id="lockb">Entrar</button></div><div class="err" id="locke"></div><div style="margin-top:18px;font-size:11px;color:#a39d92">v24</div></div></div>
+<div id="lock"><div class="box"><h2>Abastecimento e financeiro</h2><p>Digite a senha para entrar.</p><div id="lockf"><input type="password" id="lockp" placeholder="Senha" autocomplete="off"><button type="button" id="lockb">Entrar</button></div><div class="err" id="locke"></div><div style="margin-top:18px;font-size:11px;color:#a39d92">v25</div></div></div>
 <script>
 /* ============ SENHA DE ENTRADA ============ */
 const SEN0={salt:"34f05c2dfa927fbb54e9e6079072fe96",hash:"3858535b0ab38855a424a9d9f88e7a208b8cd083c1b7d8b30d2e2ee88424c2ae",it:150000};
@@ -203,7 +203,7 @@ function iniciaLock(){
   document.getElementById("lockp").addEventListener("keydown",ev=>{if(ev.key==="Enter"||ev.keyCode===13)tenta(ev)});
 }
 iniciaLock();
-window.addEventListener("error",ev=>{const er=document.getElementById("locke");if(er&&document.body.classList.contains("trancado")&&!er.textContent)er.textContent="Erro no sistema: "+(ev.message||"desconhecido")+" (v24)"});
+window.addEventListener("error",ev=>{const er=document.getElementById("locke");if(er&&document.body.classList.contains("trancado")&&!er.textContent)er.textContent="Erro no sistema: "+(ev.message||"desconhecido")+" (v25)"});
 </script>
 <header><h1>Abastecimento e financeiro das peças</h1><div id="aviso">carregando…</div></header>
 <nav id="nav"></nav>
@@ -253,7 +253,7 @@ function seed(){
   const base=(id,nome,cor,cm,viesLen,pv,extra)=>({id,nome,cor,cm,viesCm:Math.round(viesLen*3.5/110*100)/100,viesOn:false,tecidoId:T,extra:0,precoV:pv,precoA:null,mercado:null,
      linhas:[{insumoId:L,qtd:1}].concat(extra||[])});
   const ins=(id,nome,tipo,un,custo,min,prazo)=>({id,nome,tipo,un,qtd:0,custo,min,prazo:prazo||7,cor:""});
-  const D={versao:2,fornecedores:[],enc:{larg:110,marg:1,girar:false,linhas:[]},clientes:[],pedidos:[],seqPedido:0,contas:[],caixa:[],
+  const D={versao:2,fornecedores:[],lixeira:[],enc:{larg:110,marg:1,girar:false,linhas:[]},clientes:[],pedidos:[],seqPedido:0,contas:[],caixa:[],
    cores:["Preto","Branco","Verde","Roxo","Bege","Amarelo","Azul","Rosa"],
    config:{caixaInicial:0,atacadoPct:60,meta:10000,margemAlvo:60,perda:0,corteJunto:false,fatorJunto:0.943,pctAtacado:0,tabAtual:"painel",
      imposto:0,comissao:0,fixos:0,seguranca:3,fator:{P:0.94,M:1,G:1.06}},
@@ -402,11 +402,11 @@ function reposicao(i,uso){
 }
 
 /* ============ navegação ============ */
-const TABS=[["painel","Painel"],["insumos","Insumos"],["modelos","Modelos e preço"],["catalogo","Catálogo"],["novo","Novo molde"],["encaixe","Encaixe de corte"],["pecas","Produção e vendas"],["pedidos","Pedidos"],["receber","A receber"],["pagar","A pagar"],["caixa","Caixa"],["clientes","Clientes"],["planejar","Planejar compra"],["precos","Preços e mercado"],["dados","Dados"]];
+const TABS=[["painel","Painel"],["insumos","Insumos"],["prontas","Peças prontas"],["modelos","Modelos e preço"],["catalogo","Catálogo"],["novo","Novo molde"],["encaixe","Encaixe de corte"],["pecas","Produção e vendas"],["pedidos","Pedidos"],["receber","A receber"],["pagar","A pagar"],["caixa","Caixa"],["clientes","Clientes"],["planejar","Planejar compra"],["precos","Preços e mercado"],["dados","Dados"]];
 const IC={painel:'<rect x="4" y="4" width="7" height="9" rx="2"/><rect x="15" y="4" width="7" height="5" rx="2"/><rect x="4" y="16" width="7" height="6" rx="2"/><rect x="15" y="12" width="7" height="10" rx="2"/>',
  estoque:'<path d="M3 9l10-5 10 5v11H3z"/><path d="M9 20v-7h8v7"/>',moldes:'<path d="M5 5h16l-2 7H7z"/><path d="M13 12v9M8 21h10"/>',
  dinheiro:'<circle cx="13" cy="13" r="9"/><path d="M13 7v12M9.5 10.5c0-2 7-2 7 .5s-7 1.5-7 4 7 2.5 7 .5"/>',mais:'<circle cx="6" cy="13" r="1.4"/><circle cx="13" cy="13" r="1.4"/><circle cx="20" cy="13" r="1.4"/>'};
-const AREAS=[["painel","Painel",["painel"]],["estoque","Estoque",["insumos","pecas","planejar"]],["moldes","Moldes",["modelos","catalogo","novo","encaixe","precos"]],["dinheiro","Dinheiro",["pedidos","clientes","receber","pagar","caixa"]],["mais","Mais",["dados"]]];
+const AREAS=[["painel","Painel",["painel"]],["estoque","Estoque",["insumos","prontas","pecas","planejar"]],["moldes","Moldes",["modelos","catalogo","novo","encaixe","precos"]],["dinheiro","Dinheiro",["pedidos","clientes","receber","pagar","caixa"]],["mais","Mais",["dados"]]];
 const areaDe=t=>AREAS.find(a=>a[2].includes(t))||AREAS[0];
 const AREA_ULT={};
 function sparkMes(){ // linha de entradas acumuladas no mês (caixa)
@@ -424,7 +424,7 @@ function desenhaNav(){
 }
 function render(){
   const y=window.scrollY;
-  const f={painel,insumos:telaInsumos,modelos:telaModelos,catalogo:telaCatalogo,novo:telaNovo,encaixe:telaEncaixe,pecas:telaPecas,pedidos:telaPedidos,receber:telaReceber,pagar:telaPagar,caixa:telaCaixa,clientes:telaClientes,planejar:telaPlanejar,precos:telaPrecos,dados:telaDados}[tab]||painel;
+  const f={painel,insumos:telaInsumos,prontas:telaProntas,modelos:telaModelos,catalogo:telaCatalogo,novo:telaNovo,encaixe:telaEncaixe,pecas:telaPecas,pedidos:telaPedidos,receber:telaReceber,pagar:telaPagar,caixa:telaCaixa,clientes:telaClientes,planejar:telaPlanejar,precos:telaPrecos,dados:telaDados}[tab]||painel;
   $("#main").innerHTML=(mensagem&&tab!=="dados"?`<div class="note" style="margin-bottom:12px">${esc(mensagem)}</div>`:"")+f();desenhaNav();
   rotula();
   if(tab==="novo")nmInit();
@@ -564,19 +564,33 @@ function estOk(){
   if(f.tipo==="compra"&&forn&&!i.fornId){const fo=S.fornecedores.find(x=>x.nome===forn);if(fo)i.fornId=fo.id}
   mensagem=f.tipo==="compra"?"Compra registrada.":f.tipo==="uso"?"Saída registrada.":"Estoque corrigido.";
   EST.f=null;salvar();render()}
-function estDesfaz(mid){
-  const e=S.log.find(l=>l.mid===mid);if(!e||e.desfeito)return;
-  const grupo=e.lote?S.log.filter(l=>l.lote===e.lote&&!l.desfeito):[e];const contas=new Set();
-  for(const g of grupo){const i=ins(g.insumoId);
-    if(i){
-      if(g.tipo==="compra"){i.qtd=Math.round((i.qtd-g.q)*1e6)/1e6;
-        const depois=S.log.some(l=>l.tipo==="compra"&&l.insumoId===g.insumoId&&!l.desfeito&&l.t>g.t&&l!==g&&!grupo.includes(l));
-        if(!depois&&g.antCusto!=null)i.custo=g.antCusto}
-      else if(g.tipo==="uso")i.qtd=Math.round((i.qtd+g.q)*1e6)/1e6;
-      else if(g.tipo==="ajuste")i.qtd=Math.round((i.qtd+(g.antQtd-g.q))*1e6)/1e6}
-    if(g.conta)contas.add(g.conta);g.desfeito=true;g.desc+=" (desfeito)"}
+function desfazGrupo(e){
+  const grupo=e.lote?S.log.filter(l=>l.lote===e.lote&&!l.desfeito&&!/_desfeita$/.test(l.tipo)):[e];const contas=new Set();
+  for(const g of grupo){
+    if(g.insumoId){const i=ins(g.insumoId);
+      if(i){
+        if(g.tipo==="compra"){i.qtd=Math.round((i.qtd-g.q)*1e6)/1e6;
+          const depois=S.log.some(l=>l.tipo==="compra"&&l.insumoId===g.insumoId&&!l.desfeito&&l.t>g.t&&l!==g&&!grupo.includes(l));
+          if(!depois&&g.antCusto!=null)i.custo=g.antCusto}
+        else if(g.tipo==="uso")i.qtd=Math.round((i.qtd+g.q)*1e6)/1e6+0;
+        else if(g.tipo==="ajuste")i.qtd=Math.round((i.qtd+(g.antQtd-g.q))*1e6)/1e6}
+      if(g.conta)contas.add(g.conta);g.desfeito=true;g.desc+=" (desfeito)"}
+    else if(g.modeloId&&g.delta!=null){const k=K(g.modeloId,g.tam,g.cor);S.estoque[k]=(S.estoque[k]||0)-g.delta;
+      if(g.cxId)S.caixa=S.caixa.filter(x=>x.id!==g.cxId);
+      g.desc+=" (desfeito)";if(g.tipo==="venda"||g.tipo==="producao")g.tipo+="_desfeita";else g.desfeito=true}}
   for(const cid of contas){S.contas=S.contas.filter(c=>c.id!==cid);S.caixa=S.caixa.filter(x=>!(x.ref&&x.ref.conta===cid))}
-  EST.conf=null;mensagem="Lançamento desfeito"+(grupo.length>1?` (${grupo.length} itens da mesma nota)`:"")+".";salvar();render()}
+  mensagem="Lançamento desfeito"+(grupo.length>1?` (${grupo.length} itens juntos)`:"")+".";salvar();render()}
+function estDesfaz(mid){
+  const e=S.log.find(l=>l.mid===mid);if(!e||e.desfeito||/_desfeita$/.test(e.tipo))return;
+  EST.conf=null;PR.conf=null;desfazGrupo(e)}
+function padraoFaltando(){const b=seed();return b.insumos.filter(x=>!ins(x.id))}
+function restauraPadrao(){
+  const b=seed(),volt=[];
+  for(const x of b.insumos)if(!ins(x.id)){S.insumos.push(JSON.parse(JSON.stringify(x)));volt.push(x.nome)}
+  for(const bm of b.modelos){const m=mod(bm.id);if(!m)continue;
+    if(!ins(m.tecidoId)&&ins(bm.tecidoId))m.tecidoId=bm.tecidoId;
+    for(const l of bm.linhas)if(ins(l.insumoId)&&!m.linhas.some(z=>z.insumoId===l.insumoId))m.linhas.push({insumoId:l.insumoId,qtd:l.qtd})}
+  mensagem=volt.length?"Restaurei: "+volt.join(", ")+". Também religuei esses insumos aos modelos padrão.":"Nenhum insumo padrão estava faltando.";salvar();render()}
 function estCartao(i,r){
   const nv=nivelIns(i,r),cs=comprasDe(i.id),ult=cs[cs.length-1],ant=cs[cs.length-2];
   let preco="";
@@ -620,7 +634,7 @@ function telaInsumos(){
   const lista=info.filter(x=>filtro==="todos"||(filtro==="comprar"?x.r.comprar:x.i.tipo===filtro)).sort((a,b)=>(b.r.comprar-a.r.comprar)||(["tecido","aviamento","embalagem"].indexOf(a.i.tipo)-["tecido","aviamento","embalagem"].indexOf(b.i.tipo))||(a.i.nome<b.i.nome?-1:1));
   const chip=(k,n)=>`<button data-a="estFiltro" data-k="${k}" class="${filtro===k?"on":""}" style="padding:7px 14px">${n}</button>`;
   const cartoes=lista.map(x=>estCartao(x.i,x.r)).join("")||`<div class="hint" style="margin-top:10px">Nenhum insumo neste filtro.</div>`;
-  const movs=S.log.filter(l=>["compra","uso","ajuste"].includes(l.tipo)&&(!EST.hist||l.insumoId===EST.hist)).slice().reverse();
+  const movs=S.log.filter(l=>["compra","uso","ajuste"].includes(l.tipo)&&(l.tipo!=="ajuste"||l.insumoId)&&(!l.modeloId||l.insumoId)&&(!EST.hist||l.insumoId===EST.hist)).slice().reverse();
   const hist=movs.slice(0,EST.hn).map(l=>{const sinal=l.tipo==="compra"?"+":l.tipo==="uso"?"−":"=";
     const pode=l.mid&&!l.desfeito,conf=EST.conf===l.mid;
     return `<div style="display:flex;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);${l.desfeito?"opacity:.5;text-decoration:line-through":""}"><div style="flex:1"><div style="font-size:14px">${esc(l.desc)}</div><div class="hint">${l.t.slice(8,10)}/${l.t.slice(5,7)} ${l.t.slice(11,16)}${l.lote?" · nota":""}</div></div>
@@ -638,6 +652,10 @@ function telaInsumos(){
    ${hist}${movs.length>EST.hn?`<div class="row" style="margin-top:8px"><button data-a="estMais">Ver mais</button></div>`:""}
    <div class="hint" style="margin-top:8px">“Desfazer” devolve o estoque, o custo médio e apaga a conta criada pela compra. Lançamentos antigos (feitos antes desta versão) não têm o botão.</div></div>
   <div class="card" style="margin-top:12px"><h3>Fornecedores</h3>${forn||`<div class="hint">Nenhum ainda. Ao lançar uma compra ou ler uma nota, o fornecedor entra aqui sozinho.</div>`}</div>
+  ${(S.lixeira&&S.lixeira.length)||padraoFaltando().length?`<div class="card" style="margin-top:12px"><h3>Recuperar insumos</h3>
+   ${(S.lixeira||[]).map((x,n)=>`<div style="display:flex;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)"><div style="flex:1"><b>${esc(x.ins.nome)}</b> <span class="hint">apagado em ${x.t.slice(8,10)}/${x.t.slice(5,7)}</span></div><button class="sm pri" data-a="lixRest" data-id="${n}">Restaurar</button></div>`).join("")}
+   ${padraoFaltando().length?`<div class="hint" style="margin-top:8px">Insumos padrão que estão faltando: ${padraoFaltando().map(x=>esc(x.nome)).join(", ")}.</div><div class="row" style="margin-top:6px"><button class="pri" data-a="restPadrao">Restaurar insumos padrão</button></div>`:""}
+   ${(S.lixeira&&S.lixeira.length)?`<div class="row" style="margin-top:6px"><button class="lnk" data-a="lixLimpa">limpar lixeira</button></div>`:""}</div>`:""}
   <div class="card" style="margin-top:12px"><h3>Novo insumo</h3>
    <div class="row"><div class="f" style="flex:2 1 200px"><label>Nome</label><input type="text" id="ni_n" placeholder="ex.: Ribana preta, Viés, Zíper"></div>
     <div class="f"><label>Tipo</label><select id="ni_t"><option>tecido</option><option>aviamento</option><option>embalagem</option></select></div>
@@ -648,6 +666,91 @@ function telaInsumos(){
   <div class="card" style="margin-top:12px"><h3>Cores</h3><div class="row" style="gap:6px">${S.cores.map(c=>`<span class="pill">${dotCor(c)}${esc(c)} <button class="lnk" data-a="delCor" data-k="${esc(c)}">×</button></span>`).join("")}</div>
    <div class="row" style="margin-top:8px"><div class="f"><label>Nova cor</label><input type="text" id="nc_n" placeholder="ex.: Vinho"></div><button data-a="addCor">Adicionar cor</button></div>
    <div class="hint" style="margin-top:6px">Para controlar o tecido por cor, cadastre um insumo para cada cor (ex.: “Ribana preta”, cor Preto). Ao produzir uma peça de uma cor, o tecido sai do estoque daquela cor.</div></div>`;
+}
+
+let PR={filtro:"todos",f:null,edit:null,hist:"",conf:null,hn:12,forcar:false};
+function prNivel(m,q){
+  const mn=m.estMin||0;
+  if(q<=0)return {pct:0,cor:"#d93f2e",txt:"zerado",cl:"r"};
+  const ref=mn>0?mn*2:Math.max(q,1),pct=Math.min(1,q/ref);
+  if(mn>0&&q<=mn*0.5)return {pct,cor:"#d93f2e",txt:"acabando",cl:"r"};
+  if(mn>0&&q<=mn)return {pct,cor:"#e0a800",txt:"baixo",cl:"y"};
+  return {pct,cor:"#2bb673",txt:"ok",cl:"g"}}
+function prMov(m,tipo,t,c,q,o){
+  o=o||{};const key=K(m.id,t,c),ant=est(m.id,t,c),mid=uid(),lote=o.baixa?uid():"";
+  const ex={mid,modeloId:m.id,tam:t,cor:c,q,antEst:ant,lote};
+  const nm=`${m.nome} (${t}${c?", "+c:""})`;
+  if(tipo==="entrada"){
+    ex.delta=q;S.estoque[key]=ant+q;
+    log("producao",`Entrada de ${q} × ${nm} — ${o.baixa?"costurei agora":"já costuradas"}`,ex);
+    if(o.baixa)for(const [i,qq] of necessidade(m,t,q,c))registraMov(i,"uso",qq,0,{lote})}
+  else if(tipo==="venda"){
+    const cu=custo(m,0,t,c).total;let p=o.p>0?o.p:(o.canal==="a"?precoA(m):m.precoV);const rec=p*q;
+    ex.delta=-q;S.estoque[key]=ant-q;
+    const cx=addCx("entrada",rec,`Venda: ${q} × ${m.nome}`,"Vendas");ex.cxId=cx.id;
+    Object.assign(ex,{receita:rec,custoTotal:cu*q,imposto:rec*S.config.imposto/100,comissao:rec*S.config.comissao/100,canal:o.canal||"v"});
+    log("venda",`Vendi ${q} × ${nm} no ${o.canal==="a"?"atacado":"varejo"} a ${R(p)}`,ex)}
+  else if(tipo==="saida"){ex.delta=-q;S.estoque[key]=ant-q;log("ajuste",`Saída de ${q} × ${nm}${o.motivo?" — "+o.motivo:""}`,ex)}
+  else{ex.delta=q-ant;S.estoque[key]=q;log("ajuste",`Estoque de ${nm} corrigido para ${q}`,ex)}
+  return ex}
+function prOk(){
+  const f=PR.f;if(!f)return;const m=mod(f.mid);if(!m)return;
+  const q=Math.max(0,Math.floor(num(f.q)));
+  if(f.tipo!=="ajuste"&&q<=0){mensagem="Informe a quantidade.";return render()}
+  if(f.tipo==="ajuste"&&f.q===""){mensagem="Informe quanto você contou.";return render()}
+  if((f.tipo==="venda"||f.tipo==="saida")&&est(m.id,f.t,f.c)<q&&!PR.forcar){PR.forcar=true;mensagem=`Você só tem ${est(m.id,f.t,f.c)} peça(s) de ${m.nome} (${f.t}${f.c?", "+f.c:""}). Toque em Registrar de novo para lançar mesmo assim (o estoque fica negativo).`;return render()}
+  PR.forcar=false;
+  prMov(m,f.tipo,f.t,f.c,q,{baixa:f.baixa,p:num(f.p),canal:f.canal,motivo:f.motivo});
+  mensagem=f.tipo==="entrada"?"Entrada registrada.":f.tipo==="venda"?"Venda registrada.":f.tipo==="saida"?"Saída registrada.":"Estoque corrigido.";
+  PR.f=null;salvar();render()}
+function prCartao(m){
+  const q=estTot(m.id),cu=custo(m).total,nv=prNivel(m,q);
+  const v30=S.log.filter(l=>l.tipo==="venda"&&l.modeloId===m.id&&diasDesde(l.t)<=30).reduce((a,l)=>a+l.q,0),cob=v30>0?Math.round(q/(v30/30)):null;
+  const cs=[...new Set(chavesMod(m.id).filter(k=>S.estoque[k]!==0).map(k=>k.split("|")[2]))].sort();
+  const grade=cs.length?cs.map(c=>`<div style="display:flex;justify-content:space-between;gap:8px;padding:4px 0;border-top:1px solid var(--line)"><span>${c?dotCor(c)+esc(c):"Sem cor"}</span><span>${TAMS.map(t=>`<span style="margin-left:10px;color:${est(m.id,t,c)<0?"#d93f2e":"inherit"}"><span class="hint">${t}</span> <b>${est(m.id,t,c)}</b></span>`).join("")}</span></div>`).join(""):`<div class="hint">Nenhuma peça em estoque.</div>`;
+  const f=PR.f&&PR.f.mid===m.id?PR.f:null;
+  const tam=sel=>TAMS.map(t=>`<option ${t===sel?"selected":""}>${t}</option>`).join("");
+  const nec=f&&f.tipo==="entrada"&&f.baixa?necessidade(m,f.t,Math.max(0,Math.floor(num(f.q))),f.c):[];
+  const form=f?`<div style="margin-top:10px;padding:10px;border:1px solid var(--line);border-radius:12px;background:#faf8f4">
+   <div style="font-weight:700;margin-bottom:6px">${f.tipo==="entrada"?"Entrou no estoque":f.tipo==="venda"?"Vendi":f.tipo==="saida"?"Saiu (perda, doação, amostra)":"Contei o estoque"}</div>
+   <div class="row"><div class="f" style="flex:1 1 70px"><label>Tamanho</label><select data-pr="t">${tam(f.t)}</select></div>
+   <div class="f" style="flex:1 1 120px"><label>Cor</label><select data-pr="c">${optCores(f.c)}</select></div>
+   <div class="f" style="flex:1 1 100px"><label>${f.tipo==="ajuste"?"Quantas tem agora":"Quantidade"}</label><input type="text" inputmode="numeric" data-pr="q" value="${esc(f.q)}" placeholder="ex.: 12"></div>
+   ${f.tipo==="venda"?`<div class="f" style="flex:1 1 110px"><label>Canal</label><select data-pr="canal"><option value="v" ${f.canal==="v"?"selected":""}>Varejo</option><option value="a" ${f.canal==="a"?"selected":""}>Atacado</option></select></div><div class="f" style="flex:1 1 110px"><label>Preço unit. (R$)</label><input type="text" inputmode="decimal" data-pr="p" value="${esc(f.p)}" placeholder="${N(f.canal==="a"?precoA(m):m.precoV,2)}"></div>`:""}
+   ${f.tipo==="saida"?`<div class="f" style="flex:1 1 100%"><label>Motivo</label><select data-pr="motivo">${["","Perda / defeito","Doação","Amostra","Uso próprio"].map(x=>`<option ${f.motivo===x?"selected":""}>${x}</option>`).join("")}</select></div>`:""}</div>
+   ${f.tipo==="entrada"?`<label style="display:flex;gap:8px;align-items:center;margin:8px 0 0;font-size:14px"><input type="checkbox" data-pr="baixa" data-chk="1" ${f.baixa?"checked":""}> Descontar tecido e aviamentos do estoque (costurei agora)</label>
+   <div class="hint" style="margin-top:2px">${f.baixa?(nec.length?"Vai sair do estoque: "+nec.map(([i,x])=>`${N(x,2)} ${esc(i.un)} de ${esc(i.nome)}`).join(", ")+".":"Informe a quantidade para ver o consumo."):"Deixe desmarcado para lançar peças que você já tinha costuradas."}</div>`:""}
+   <div class="row" style="margin-top:8px"><button class="pri" data-a="prOk">Registrar</button><button data-a="prFecha">Cancelar</button></div></div>`:"";
+  const ed=PR.edit===m.id?`<div style="margin-top:10px;padding:10px;border:1px solid var(--line);border-radius:12px;background:#faf8f4"><div class="row"><div class="f" style="flex:1 1 140px"><label>Estoque mínimo (peças, todos os tamanhos)</label><input type="text" inputmode="numeric" data-n="1" data-b="mod|${m.id}|estMin" value="${N(m.estMin||0,0)}"></div></div>
+   <div class="hint" style="margin-top:4px">Abaixo do mínimo o cartão fica amarelo; abaixo da metade, vermelho.</div><div class="row" style="margin-top:8px"><button data-a="prEdit" data-id="${m.id}">Fechar</button></div></div>`:"";
+  return `<div class="card" style="margin-top:10px;padding:14px;border-left:6px solid ${nv.cor}">
+   <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px"><div><div style="font-weight:700;font-size:16px"><span class="dot" style="background:${esc(m.cor)}"></span> ${esc(m.nome)}</div><div class="hint">custo ${R(cu)} · venda ${R(m.precoV)}</div></div>
+    <div style="text-align:right"><div style="font-size:26px;font-weight:800;line-height:1.1" class="${q<0?"bad":""}">${q} <span style="font-size:13px;font-weight:600;color:var(--mut)">peças</span></div><span class="tag ${nv.cl}">${nv.txt}</span></div></div>
+   <div style="position:relative;height:10px;border-radius:6px;background:#ece8e0;margin:10px 0 4px"><div style="height:10px;border-radius:6px;background:${nv.cor};width:${Math.max(nv.pct*100,q>0?4:0).toFixed(0)}%"></div>${(m.estMin||0)>0?`<div style="position:absolute;left:50%;top:-3px;width:2px;height:16px;background:#26231f;opacity:.55"></div>`:""}</div>
+   <div class="hint" style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px"><span>${cob==null?"sem vendas nos últimos 30 dias":"dura ~"+cob+" dias"}</span><span>${(m.estMin||0)>0?"mínimo "+m.estMin:"sem mínimo definido"}</span><span>a custo ${R(Math.max(q,0)*cu)} · a venda ${R(Math.max(q,0)*m.precoV)}</span></div>
+   <div style="margin-top:8px">${grade}</div>
+   <div class="row" style="margin-top:10px;gap:6px"><button class="pri" data-a="prAbre" data-id="${m.id}" data-k="entrada" style="flex:1">Entrou</button><button data-a="prAbre" data-id="${m.id}" data-k="venda" style="flex:1">Vendi</button><button data-a="prAbre" data-id="${m.id}" data-k="saida" style="flex:1">Saiu</button><button data-a="prAbre" data-id="${m.id}" data-k="ajuste" style="flex:1">Contei</button></div>
+   <div class="row" style="margin-top:6px"><button class="lnk" style="color:var(--acc)" data-a="prEdit" data-id="${m.id}">definir estoque mínimo</button></div>
+   ${form}${ed}</div>`}
+function telaProntas(){
+  const info=S.modelos.map(m=>({m,q:estTot(m.id),nv:prNivel(m,estTot(m.id))}));
+  const tot=info.reduce((a,x)=>a+Math.max(x.q,0),0),vc=info.reduce((a,x)=>a+Math.max(x.q,0)*custo(x.m).total,0),vv=info.reduce((a,x)=>a+Math.max(x.q,0)*x.m.precoV,0);
+  const nBaixo=info.filter(x=>x.nv.cl==="r"||x.nv.cl==="y").length,fl=PR.filtro;
+  const lista=info.filter(x=>fl==="todos"||(fl==="com"?x.q>0:fl==="zero"?x.q<=0:(x.nv.cl==="r"||x.nv.cl==="y"))).sort((a,b)=>(b.q>0)-(a.q>0)||(a.m.nome<b.m.nome?-1:1));
+  const chip=(k,n)=>`<button data-a="prFiltro" data-k="${k}" class="${fl===k?"on":""}" style="padding:7px 14px">${n}</button>`;
+  const movs=S.log.filter(l=>l.modeloId&&l.delta!=null&&(!PR.hist||l.modeloId===PR.hist)).slice().reverse();
+  const hist=movs.slice(0,PR.hn).map(l=>{const pode=l.mid&&!l.desfeito&&!/_desfeita$/.test(l.tipo),conf=PR.conf===l.mid,feito=l.desfeito||/_desfeita$/.test(l.tipo);
+    return `<div style="display:flex;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);${feito?"opacity:.5;text-decoration:line-through":""}"><div style="flex:1"><div style="font-size:14px">${esc(l.desc)}</div><div class="hint">${l.t.slice(8,10)}/${l.t.slice(5,7)} ${l.t.slice(11,16)}</div></div>
+    ${pode?(conf?`<button class="sm pri" data-a="prDesfaz" data-id="${l.mid}">Confirmar</button><button class="sm" data-a="prDesfazNao">não</button>`:`<button class="sm" data-a="prDesfaz" data-id="${l.mid}">Desfazer</button>`):""}</div>`}).join("")||`<div class="hint">Nenhum lançamento ainda. Os próximos aparecem aqui.</div>`;
+  return `
+  <div class="card" style="margin-top:0"><div class="grid g2" style="gap:10px"><div><div style="font-size:12px;color:var(--mut);text-transform:uppercase">Peças prontas</div><div style="font-size:28px;font-weight:800">${tot}</div></div><div><div style="font-size:12px;color:var(--mut);text-transform:uppercase">Valor a venda</div><div style="font-size:28px;font-weight:800">${R(vv)}</div><div class="hint">a custo ${R(vc)}</div></div></div>
+   <div class="row" style="margin-top:10px;gap:6px;flex-wrap:wrap">${chip("todos","Todos")}${chip("com","Com estoque")}${chip("baixo","Baixo ("+nBaixo+")")}${chip("zero","Zerados")}</div>
+   <div class="hint" style="margin-top:8px">Aqui ficam as peças já costuradas, por modelo, tamanho e cor. <b>Entrou</b> = peças novas ou que você já tinha prontas. <b>Vendi</b> lança a venda e a entrada no caixa. <b>Saiu</b> é perda, doação ou amostra. <b>Contei</b> corrige a contagem.</div></div>
+  ${lista.map(x=>prCartao(x.m)).join("")||`<div class="hint" style="margin-top:10px">Nenhum modelo neste filtro.</div>`}
+  <div class="card" style="margin-top:12px"><h3>Histórico das peças prontas</h3>
+   <div class="row"><div class="f" style="flex:1 1 100%"><label>Filtrar por modelo</label><select data-pr="hist"><option value="">Todos</option>${S.modelos.map(m=>`<option value="${m.id}" ${PR.hist===m.id?"selected":""}>${esc(m.nome)}</option>`).join("")}</select></div></div>
+   ${hist}${movs.length>PR.hn?`<div class="row" style="margin-top:8px"><button data-a="prMais">Ver mais</button></div>`:""}
+   <div class="hint" style="margin-top:8px">“Desfazer” devolve as peças ao estoque anterior (e, numa venda, apaga a entrada no caixa). Se você marcou “costurei agora”, devolve também o tecido e os aviamentos.</div></div>`;
 }
 
 /* ============ NOTA FISCAL POR FOTO ============ */
@@ -1563,7 +1666,7 @@ function telaClientes(){
 const CATS=["Tecido","Aviamentos","Custos fixos","Impostos","Frete","Outros"];
 const addMes=d=>{const x=new Date(d+"T12:00:00");x.setMonth(x.getMonth()+1);return x.toISOString().slice(0,10)};
 const addDia=(d,n)=>{const x=new Date(d+"T12:00:00");x.setDate(x.getDate()+n);return x.toISOString().slice(0,10)};
-function addCx(tipo,valor,desc,cat,ref){S.caixa.push({id:uid(),data:hoje(),tipo,valor:Math.round(valor*100)/100,desc,cat:cat||"",ref:ref||{}})}
+function addCx(tipo,valor,desc,cat,ref){const e={id:uid(),data:hoje(),tipo,valor:Math.round(valor*100)/100,desc,cat:cat||"",ref:ref||{}};S.caixa.push(e);return e}
 const saldoCaixa=()=>(S.config.caixaInicial||0)+S.caixa.reduce((a,x)=>a+(x.tipo==="entrada"?x.valor:-x.valor),0);
 function criaConta(desc,cat,valor,vence,rep,paga){
   const c={id:"k_"+uid(),desc,cat,valor,vence,rep:!!rep,pago:null};S.contas.push(c);if(paga)pagaConta(c,true);return c;
@@ -1803,6 +1906,14 @@ document.addEventListener("click",e=>{
 
     if(NM.cor&&!S.cores.includes(NM.cor))S.cores.push(NM.cor);S.modelos.push(m);log("ajuste",`Novo modelo cadastrado pela foto: ${m.nome} (${N(m.cm,1)} cm de tecido por peça)`);
     NM.pecas=[];NM.atual=[];NM.cal=[];NM.cal4=[];NM.rect=0;NM.rectImg=null;NM.orig=null;NM.bmp=null;NM.nome="";NM.preco=0;mensagem=`Modelo “${m.nome}” cadastrado. Confira a ficha em Modelos e preço e produza em Produção e vendas.`;S.config.tabAtual="modelos";tab="modelos";salvar();window.scrollTo(0,0);return render()}
+  if(a==="prFiltro"){PR.filtro=k;return render()}
+  if(a==="prAbre"){const m=mod(id);PR.f={mid:id,tipo:k,t:"M",c:"",q:"",p:"",canal:"v",baixa:false,motivo:""};PR.edit=null;PR.forcar=false;return render()}
+  if(a==="prFecha"){PR.f=null;PR.forcar=false;return render()}
+  if(a==="prOk")return prOk();
+  if(a==="prEdit"){PR.edit=PR.edit===id?null:id;PR.f=null;return render()}
+  if(a==="prDesfaz"){if(PR.conf===id)return estDesfaz(id);PR.conf=id;return render()}
+  if(a==="prDesfazNao"){PR.conf=null;return render()}
+  if(a==="prMais"){PR.hn+=15;return render()}
   if(a==="estFiltro"){EST.filtro=k;return render()}
   if(a==="estAbre"){EST.f={id,tipo:k,q:"",v:"",forn:(ins(id)||{}).fornId?((S.fornecedores||[]).find(x=>x.id===ins(id).fornId)||{}).nome||"":"",novoForn:"",pg:"ja",ven:hoje()};EST.edit=null;return render()}
   if(a==="estFecha"){EST.f=null;return render()}
@@ -1821,7 +1932,11 @@ document.addEventListener("click",e=>{
   if(a==="delCor"){S.cores=S.cores.filter(c=>c!==k);salvar();return render()}
   if(a==="ajEst"){const m=mod($("#aj_m").value),t=$("#aj_t").value,c=$("#aj_c").value,q=Math.max(0,Math.floor(num($("#aj_q").value)));if(!m)return;S.estoque[K(m.id,t,c)]=q;log("ajuste",`Estoque de ${m.nome} (${t}, ${nomeCor(c)}) corrigido para ${q}`);mensagem="Estoque corrigido.";salvar();return render()}
   if(a==="addIns"){const n=$("#ni_n").value.trim();if(!n)return;const tp=$("#ni_t").value;S.insumos.push({id:"i_"+uid(),nome:n,tipo:tp,cor:tp==="tecido"?$("#ni_cor").value:"",un:$("#ni_u").value.trim()||"un",qtd:0,custo:num($("#ni_c").value),min:0,prazo:7});salvar();return render()}
-  if(a==="delIns"){S.insumos=S.insumos.filter(i=>i.id!==id);S.modelos.forEach(m=>{m.linhas=m.linhas.filter(l=>l.insumoId!==id)});salvar();return render()}
+  if(a==="delIns"){const i=ins(id);if(i){S.lixeira=S.lixeira||[];const lin=[];S.modelos.forEach(m=>m.linhas.forEach(l=>{if(l.insumoId===id)lin.push({mid:m.id,qtd:l.qtd})}));S.lixeira.push({ins:JSON.parse(JSON.stringify(i)),linhas:lin,t:agora()});EST.edit=null}
+    S.insumos=S.insumos.filter(i=>i.id!==id);S.modelos.forEach(m=>{m.linhas=m.linhas.filter(l=>l.insumoId!==id)});mensagem="Insumo apagado. Você pode restaurar no fim da página.";salvar();return render()}
+  if(a==="lixRest"){const n=+id,x=(S.lixeira||[])[n];if(x){if(!ins(x.ins.id))S.insumos.push(x.ins);x.linhas.forEach(l=>{const m=mod(l.mid);if(m&&!m.linhas.some(z=>z.insumoId===x.ins.id))m.linhas.push({insumoId:x.ins.id,qtd:l.qtd})});S.lixeira.splice(n,1);mensagem="Insumo restaurado.";salvar();render()}return}
+  if(a==="lixLimpa"){S.lixeira=[];salvar();return render()}
+  if(a==="restPadrao")return restauraPadrao();
   if(a==="addMod"){const t=S.insumos.find(i=>i.tipo==="tecido");S.modelos.push({id:"m_"+uid(),nome:"Novo modelo",cor:"#999999",cm:30,viesCm:0,viesOn:false,tecidoId:t?t.id:"",extra:0,precoV:25,precoA:null,mercado:null,linhas:[]});completaFicha(S.modelos[S.modelos.length-1]);salvar();return render()}
   if(a==="delMod"){S.modelos=S.modelos.filter(m=>m.id!==id);salvar();return render()}
   if(a==="addLin"){const m=mod(id),i=S.insumos.find(x=>x.tipo!=="tecido");if(m&&i)m.linhas.push({insumoId:i.id,qtd:1});salvar();return render()}
@@ -1857,6 +1972,10 @@ document.addEventListener("change",e=>{
       else if(f==="conj"){bl.conj=Math.max(0,Math.floor(num(t.value)));bl.qp={}}
       else if(f==="qp"){bl.qp=bl.qp||{};bl.qp[p[2]]=Math.max(0,Math.floor(num(t.value)))}}}
     ENC_R=null;salvar();return render()}
+  if(t.dataset.pr){const f=t.dataset.pr;
+    if(f==="hist"){PR.hist=t.value;PR.hn=12;return render()}
+    if(PR.f){PR.f[f]=t.dataset.chk?t.checked:t.value;if(["t","c","canal","baixa"].includes(f)||(f==="q"&&PR.f.baixa))return render()}
+    return}
   if(t.dataset.est){const f=t.dataset.est;
     if(f==="hist"){EST.hist=t.value;EST.hn=12;return render()}
     if(EST.f){EST.f[f]=t.value;if(f==="forn"||f==="pg")return render()}
