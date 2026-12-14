@@ -19,6 +19,8 @@ button,select,input{font:inherit;color:inherit}
 button{border:1px solid #c9c2b6;background:#fff;border-radius:18px;padding:7px 14px;cursor:pointer}
 button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
 button.pri{background:var(--acc);color:#fff;border-color:var(--acc)}
+button.sel{background:#2bb673;color:#06281a;border-color:#2bb673;font-weight:700}
+button.sel:active,button.pri:active{filter:brightness(.92)}
 button.sm{padding:3px 10px;font-size:13px}
 tr.sel td{background:#f3efe6}
 button.lnk{border:none;background:none;color:var(--bad);padding:2px 6px}
@@ -149,7 +151,7 @@ body.trancado #bnav{display:none}
 </style>
 </head>
 <body class="trancado">
-<div id="lock"><div class="box"><h2>Abastecimento e financeiro</h2><p>Digite a senha para entrar.</p><div id="lockf"><input type="password" id="lockp" placeholder="Senha" autocomplete="off"><button type="button" id="lockb">Entrar</button></div><div class="err" id="locke"></div><div style="margin-top:18px;font-size:11px;color:#a39d92">v25</div></div></div>
+<div id="lock"><div class="box"><h2>Abastecimento e financeiro</h2><p>Digite a senha para entrar.</p><div id="lockf"><input type="password" id="lockp" placeholder="Senha" autocomplete="off"><button type="button" id="lockb">Entrar</button></div><div class="err" id="locke"></div><div style="margin-top:18px;font-size:11px;color:#a39d92">v26</div></div></div>
 <script>
 /* ============ SENHA DE ENTRADA ============ */
 const SEN0={salt:"34f05c2dfa927fbb54e9e6079072fe96",hash:"3858535b0ab38855a424a9d9f88e7a208b8cd083c1b7d8b30d2e2ee88424c2ae",it:150000};
@@ -203,7 +205,7 @@ function iniciaLock(){
   document.getElementById("lockp").addEventListener("keydown",ev=>{if(ev.key==="Enter"||ev.keyCode===13)tenta(ev)});
 }
 iniciaLock();
-window.addEventListener("error",ev=>{const er=document.getElementById("locke");if(er&&document.body.classList.contains("trancado")&&!er.textContent)er.textContent="Erro no sistema: "+(ev.message||"desconhecido")+" (v25)"});
+window.addEventListener("error",ev=>{const er=document.getElementById("locke");if(er&&document.body.classList.contains("trancado")&&!er.textContent)er.textContent="Erro no sistema: "+(ev.message||"desconhecido")+" (v26)"});
 </script>
 <header><h1>Abastecimento e financeiro das peças</h1><div id="aviso">carregando…</div></header>
 <nav id="nav"></nav>
@@ -632,7 +634,7 @@ function telaInsumos(){
   const info=S.insumos.map(i=>({i,r:reposicao(i,uso.u)}));
   const nComprar=info.filter(x=>x.r.comprar).length,parado=info.reduce((a,x)=>a+Math.max(x.i.qtd,0)*x.i.custo,0);
   const lista=info.filter(x=>filtro==="todos"||(filtro==="comprar"?x.r.comprar:x.i.tipo===filtro)).sort((a,b)=>(b.r.comprar-a.r.comprar)||(["tecido","aviamento","embalagem"].indexOf(a.i.tipo)-["tecido","aviamento","embalagem"].indexOf(b.i.tipo))||(a.i.nome<b.i.nome?-1:1));
-  const chip=(k,n)=>`<button data-a="estFiltro" data-k="${k}" class="${filtro===k?"on":""}" style="padding:7px 14px">${n}</button>`;
+  const chip=(k,n)=>`<button data-a="estFiltro" data-k="${k}" class="${filtro===k?"sel":""}" style="padding:7px 14px">${n}</button>`;
   const cartoes=lista.map(x=>estCartao(x.i,x.r)).join("")||`<div class="hint" style="margin-top:10px">Nenhum insumo neste filtro.</div>`;
   const movs=S.log.filter(l=>["compra","uso","ajuste"].includes(l.tipo)&&(l.tipo!=="ajuste"||l.insumoId)&&(!l.modeloId||l.insumoId)&&(!EST.hist||l.insumoId===EST.hist)).slice().reverse();
   const hist=movs.slice(0,EST.hn).map(l=>{const sinal=l.tipo==="compra"?"+":l.tipo==="uso"?"−":"=";
@@ -708,7 +710,7 @@ function prCartao(m){
   const v30=S.log.filter(l=>l.tipo==="venda"&&l.modeloId===m.id&&diasDesde(l.t)<=30).reduce((a,l)=>a+l.q,0),cob=v30>0?Math.round(q/(v30/30)):null;
   const cs=[...new Set(chavesMod(m.id).filter(k=>S.estoque[k]!==0).map(k=>k.split("|")[2]))].sort();
   const grade=cs.length?cs.map(c=>`<div style="display:flex;justify-content:space-between;gap:8px;padding:4px 0;border-top:1px solid var(--line)"><span>${c?dotCor(c)+esc(c):"Sem cor"}</span><span>${TAMS.map(t=>`<span style="margin-left:10px;color:${est(m.id,t,c)<0?"#d93f2e":"inherit"}"><span class="hint">${t}</span> <b>${est(m.id,t,c)}</b></span>`).join("")}</span></div>`).join(""):`<div class="hint">Nenhuma peça em estoque.</div>`;
-  const f=PR.f&&PR.f.mid===m.id?PR.f:null;
+  const f=PR.f&&PR.f.mid===m.id?PR.f:null;const ativo=k=>f&&f.tipo===k?"sel":"";
   const tam=sel=>TAMS.map(t=>`<option ${t===sel?"selected":""}>${t}</option>`).join("");
   const nec=f&&f.tipo==="entrada"&&f.baixa?necessidade(m,f.t,Math.max(0,Math.floor(num(f.q))),f.c):[];
   const form=f?`<div style="margin-top:10px;padding:10px;border:1px solid var(--line);border-radius:12px;background:#faf8f4">
@@ -729,7 +731,7 @@ function prCartao(m){
    <div style="position:relative;height:10px;border-radius:6px;background:#ece8e0;margin:10px 0 4px"><div style="height:10px;border-radius:6px;background:${nv.cor};width:${Math.max(nv.pct*100,q>0?4:0).toFixed(0)}%"></div>${(m.estMin||0)>0?`<div style="position:absolute;left:50%;top:-3px;width:2px;height:16px;background:#26231f;opacity:.55"></div>`:""}</div>
    <div class="hint" style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px"><span>${cob==null?"sem vendas nos últimos 30 dias":"dura ~"+cob+" dias"}</span><span>${(m.estMin||0)>0?"mínimo "+m.estMin:"sem mínimo definido"}</span><span>a custo ${R(Math.max(q,0)*cu)} · a venda ${R(Math.max(q,0)*m.precoV)}</span></div>
    <div style="margin-top:8px">${grade}</div>
-   <div class="row" style="margin-top:10px;gap:6px"><button class="pri" data-a="prAbre" data-id="${m.id}" data-k="entrada" style="flex:1">Entrou</button><button data-a="prAbre" data-id="${m.id}" data-k="venda" style="flex:1">Vendi</button><button data-a="prAbre" data-id="${m.id}" data-k="saida" style="flex:1">Saiu</button><button data-a="prAbre" data-id="${m.id}" data-k="ajuste" style="flex:1">Contei</button></div>
+   <div class="row" style="margin-top:10px;gap:6px"><button class="${ativo("entrada")}" data-a="prAbre" data-id="${m.id}" data-k="entrada" style="flex:1">Entrou</button><button class="${ativo("venda")}" data-a="prAbre" data-id="${m.id}" data-k="venda" style="flex:1">Vendi</button><button class="${ativo("saida")}" data-a="prAbre" data-id="${m.id}" data-k="saida" style="flex:1">Saiu</button><button class="${ativo("ajuste")}" data-a="prAbre" data-id="${m.id}" data-k="ajuste" style="flex:1">Contei</button></div>
    <div class="row" style="margin-top:6px"><button class="lnk" style="color:var(--acc)" data-a="prEdit" data-id="${m.id}">definir estoque mínimo</button></div>
    ${form}${ed}</div>`}
 function telaProntas(){
@@ -737,7 +739,7 @@ function telaProntas(){
   const tot=info.reduce((a,x)=>a+Math.max(x.q,0),0),vc=info.reduce((a,x)=>a+Math.max(x.q,0)*custo(x.m).total,0),vv=info.reduce((a,x)=>a+Math.max(x.q,0)*x.m.precoV,0);
   const nBaixo=info.filter(x=>x.nv.cl==="r"||x.nv.cl==="y").length,fl=PR.filtro;
   const lista=info.filter(x=>fl==="todos"||(fl==="com"?x.q>0:fl==="zero"?x.q<=0:(x.nv.cl==="r"||x.nv.cl==="y"))).sort((a,b)=>(b.q>0)-(a.q>0)||(a.m.nome<b.m.nome?-1:1));
-  const chip=(k,n)=>`<button data-a="prFiltro" data-k="${k}" class="${fl===k?"on":""}" style="padding:7px 14px">${n}</button>`;
+  const chip=(k,n)=>`<button data-a="prFiltro" data-k="${k}" class="${fl===k?"sel":""}" style="padding:7px 14px">${n}</button>`;
   const movs=S.log.filter(l=>l.modeloId&&l.delta!=null&&(!PR.hist||l.modeloId===PR.hist)).slice().reverse();
   const hist=movs.slice(0,PR.hn).map(l=>{const pode=l.mid&&!l.desfeito&&!/_desfeita$/.test(l.tipo),conf=PR.conf===l.mid,feito=l.desfeito||/_desfeita$/.test(l.tipo);
     return `<div style="display:flex;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);${feito?"opacity:.5;text-decoration:line-through":""}"><div style="flex:1"><div style="font-size:14px">${esc(l.desc)}</div><div class="hint">${l.t.slice(8,10)}/${l.t.slice(5,7)} ${l.t.slice(11,16)}</div></div>
