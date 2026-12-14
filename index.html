@@ -151,7 +151,7 @@ body.trancado #bnav{display:none}
 </style>
 </head>
 <body class="trancado">
-<div id="lock"><div class="box"><h2>Abastecimento e financeiro</h2><p>Digite a senha para entrar.</p><div id="lockf"><input type="password" id="lockp" placeholder="Senha" autocomplete="off"><button type="button" id="lockb">Entrar</button></div><div class="err" id="locke"></div><div style="margin-top:18px;font-size:11px;color:#a39d92">v26</div></div></div>
+<div id="lock"><div class="box"><h2>Abastecimento e financeiro</h2><p>Digite a senha para entrar.</p><div id="lockf"><input type="password" id="lockp" placeholder="Senha" autocomplete="off"><button type="button" id="lockb">Entrar</button></div><div class="err" id="locke"></div><div style="margin-top:18px;font-size:11px;color:#a39d92">v27</div></div></div>
 <script>
 /* ============ SENHA DE ENTRADA ============ */
 const SEN0={salt:"34f05c2dfa927fbb54e9e6079072fe96",hash:"3858535b0ab38855a424a9d9f88e7a208b8cd083c1b7d8b30d2e2ee88424c2ae",it:150000};
@@ -205,7 +205,7 @@ function iniciaLock(){
   document.getElementById("lockp").addEventListener("keydown",ev=>{if(ev.key==="Enter"||ev.keyCode===13)tenta(ev)});
 }
 iniciaLock();
-window.addEventListener("error",ev=>{const er=document.getElementById("locke");if(er&&document.body.classList.contains("trancado")&&!er.textContent)er.textContent="Erro no sistema: "+(ev.message||"desconhecido")+" (v26)"});
+window.addEventListener("error",ev=>{const er=document.getElementById("locke");if(er&&document.body.classList.contains("trancado")&&!er.textContent)er.textContent="Erro no sistema: "+(ev.message||"desconhecido")+" (v27)"});
 </script>
 <header><h1>Abastecimento e financeiro das peças</h1><div id="aviso">carregando…</div></header>
 <nav id="nav"></nav>
@@ -475,13 +475,138 @@ function abc(){
   const arr=Object.entries(mapa).sort((a,b)=>b[1]-a[1]);const tot=arr.reduce((a,x)=>a+x[1],0);let ac=0;
   return arr.map(([id,v])=>{ac+=v;const p=ac/tot;return {m:mod(id),v,cls:p<=0.8?"A":p<=0.95?"B":"C"}});
 }
+
+/* ============ INDICADORES DO PAINEL ============ */
+let PN={per:"mes",al:false};
+const PN_PER=[["mes","Este mês"],["30","30 dias"],["90","90 dias"],["ano","Este ano"],["tudo","Tudo"]];
+function pnPeriodo(){
+  const h=hoje(),d=new Date(h+"T12:00:00");let ini,meses,dias,nome;
+  if(PN.per==="mes"){ini=h.slice(0,8)+"01";meses=1;dias=+h.slice(8,10);nome="neste mês"}
+  else if(PN.per==="30"){ini=addDia(h,-29);meses=1;dias=30;nome="nos últimos 30 dias"}
+  else if(PN.per==="90"){ini=addDia(h,-89);meses=3;dias=90;nome="nos últimos 90 dias"}
+  else if(PN.per==="ano"){ini=h.slice(0,4)+"-01-01";dias=Math.max(1,Math.round((d-new Date(ini+"T12:00:00"))/864e5)+1);meses=Math.max(1,dias/30.4);nome="neste ano"}
+  else{const ds=S.log.concat(S.caixa.map(x=>({t:x.data||h}))).map(l=>(l.t||h).slice(0,10)).sort();ini=ds[0]||h;dias=Math.max(1,Math.round((d-new Date(ini+"T12:00:00"))/864e5)+1);meses=Math.max(1,dias/30.4);nome="em todo o período"}
+  return {ini,meses,dias,nome};
+}
+function pnKpi(l,v,s,c){return `<div class="card kpi"><div class="l">${l}</div><div class="v ${c||""}">${v}</div><div class="s">${s||"&nbsp;"}</div></div>`}
+function pnLista(linhas,fmt){ // [[nome,valor,extra]]
+  const mx=Math.max(...linhas.map(x=>Math.abs(x[1])),1);
+  return linhas.map(x=>`<div style="margin:7px 0"><div style="display:flex;justify-content:space-between;gap:8px;font-size:14px"><span>${x[0]}</span><b>${fmt?fmt(x[1]):R(x[1])}${x[2]?` <span class="hint" style="font-weight:400">${x[2]}</span>`:""}</b></div><div style="height:7px;border-radius:4px;background:#ece8e0;margin-top:3px"><div style="height:7px;border-radius:4px;background:${x[1]<0?"#d93f2e":"#2bb673"};width:${Math.max(2,Math.abs(x[1])/mx*100).toFixed(0)}%"></div></div></div>`).join("")}
+function pnModeloCard(m,vs,pe){
+  const v=vs.filter(l=>l.modeloId===m.id),q=v.reduce((a,l)=>a+l.q,0),rec=v.reduce((a,l)=>a+l.receita,0),cmv=v.reduce((a,l)=>a+l.custoTotal,0),imp=v.reduce((a,l)=>a+(l.imposto||0)+(l.comissao||0),0),lb=rec-cmv-imp;
+  const p=m.precoV,c=custo(m),tx=p*taxas(),rt=rateio(),lu=p-c.total-tx-rt,mg=p>0?lu/p:0;
+  const seg=[["Tecido",c.tec,"#c9b99a"],["Aviamentos",c.avi,"#a8b9a0"],["Mão de obra",c.mo,"#8fa8c8"],["Extras",c.extra,"#d9c27a"],["Impostos e comissão",tx,"#d7a6a0"],["Custos fixos (rateio)",rt,"#bdb5a8"]].filter(x=>x[1]>0.0049);
+  const tot=Math.max(p,seg.reduce((a,x)=>a+x[1],0),0.01);
+  const barra=seg.map(x=>`<div title="${x[0]}" style="width:${(x[1]/tot*100).toFixed(1)}%;background:${x[2]}"></div>`).join("")+(lu>0?`<div title="Lucro" style="width:${(lu/tot*100).toFixed(1)}%;background:#2bb673"></div>`:"");
+  const est=estTot(m.id),ritmo=q/pe.dias,cob=ritmo>0?Math.round(est/ritmo):null;
+  return `<div class="card" style="margin-top:10px;padding:14px;border-left:6px solid ${lu<0?"#d93f2e":mg<S.config.margemAlvo/100-0.005?"#e0a800":"#2bb673"}">
+   <div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start"><div><div style="font-weight:700;font-size:16px"><span class="dot" style="background:${esc(m.cor)}"></span> ${esc(m.nome)}</div><div class="hint">preço de venda ${R(p)} · custo total ${R(c.total)}</div></div>
+    <div style="text-align:right"><div style="font-size:22px;font-weight:800" class="${lu<0?"bad":"ok"}">${R(lu)}</div><div class="hint">lucro por peça · ${P(mg)}</div></div></div>
+   <div style="display:flex;height:14px;border-radius:7px;overflow:hidden;margin:10px 0 6px;background:#ece8e0">${barra}</div>
+   <div style="display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12.5px">${seg.map(x=>`<span><span style="display:inline-block;width:9px;height:9px;border-radius:2px;background:${x[2]};margin-right:4px"></span>${x[0]} <b>${R(x[1])}</b></span>`).join("")}${lu>0?`<span><span style="display:inline-block;width:9px;height:9px;border-radius:2px;background:#2bb673;margin-right:4px"></span>Lucro <b>${R(lu)}</b></span>`:""}</div>
+   <div class="grid g2" style="margin-top:10px;gap:6px 14px;font-size:13.5px">
+    <div><span class="hint">Vendidas ${pe.nome}</span><br><b>${q}</b> peças · ${R(rec)}</div>
+    <div><span class="hint">Lucro bruto ${pe.nome}</span><br><b class="${lb<0?"bad":""}">${R(lb)}</b>${q>0?` <span class="hint">(${R(lb/q)}/peça)</span>`:""}</div>
+    <div><span class="hint">Estoque pronto</span><br><b>${est}</b> peças${cob!=null?` · dura ~${cob} dias`:""}</div>
+    <div><span class="hint">Preço mínimo (sem prejuízo)</span><br><b>${R((c.total+rt)/(1-taxas()||1))}</b></div></div></div>`}
+function pnMeses(){
+  const mp={};for(const l of S.log){if(l.tipo!=="venda")continue;const k=l.t.slice(0,7);const o=mp[k]||(mp[k]={rec:0,lb:0,q:0});o.rec+=l.receita;o.lb+=l.receita-l.custoTotal-(l.imposto||0)-(l.comissao||0);o.q+=l.q}
+  const h=hoje(),ks=[];let y=+h.slice(0,4),m=+h.slice(5,7);for(let i=0;i<6;i++){ks.unshift(y+"-"+String(m).padStart(2,"0"));m--;if(m<1){m=12;y--}}
+  return ks.map(k=>[k,mp[k]||{rec:0,lb:0,q:0}])}
+function painelIndic(){
+  const pe=pnPeriodo(),vs=S.log.filter(l=>l.tipo==="venda"&&l.t.slice(0,10)>=pe.ini);
+  const q=vs.reduce((a,l)=>a+l.q,0),rb=vs.reduce((a,l)=>a+l.receita,0),cmv=vs.reduce((a,l)=>a+l.custoTotal,0),imp=vs.reduce((a,l)=>a+(l.imposto||0),0),com=vs.reduce((a,l)=>a+(l.comissao||0),0);
+  const rl=rb-imp-com,lb=rl-cmv,fx=S.config.fixos*pe.meses,rs=lb-fx;
+  const pm=q?rb/q:0,cm=q?cmv/q:0;
+  const prod=S.log.filter(l=>l.tipo==="producao"&&l.modeloId&&l.t.slice(0,10)>=pe.ini).reduce((a,l)=>a+(l.q||0),0);
+  const estQ=S.modelos.reduce((a,m)=>a+estTot(m.id),0),estC=S.modelos.reduce((a,m)=>a+Math.max(estTot(m.id),0)*custo(m).total,0),estV=S.modelos.reduce((a,m)=>a+Math.max(estTot(m.id),0)*m.precoV,0);
+  const insV=S.insumos.reduce((a,i)=>a+Math.max(i.qtd,0)*i.custo,0);
+  const ritmo=q/pe.dias,cob=ritmo>0?Math.round(estQ/ritmo):null;
+  const cxs=S.caixa.filter(x=>(x.data||"")>=pe.ini),ent=cxs.filter(x=>x.tipo==="entrada").reduce((a,x)=>a+x.valor,0),sai=cxs.filter(x=>x.tipo==="saida").reduce((a,x)=>a+x.valor,0);
+  const pend=S.contas.filter(c=>!c.pago),aPagar=pend.reduce((a,c)=>a+c.valor,0),atrP=pend.filter(c=>c.vence<hoje()).reduce((a,c)=>a+c.valor,0);
+  const abertos=S.pedidos.filter(p=>pedSaldo(p)>0.005),aRec=abertos.reduce((a,p)=>a+pedSaldo(p),0),atrR=abertos.filter(atrasado).reduce((a,p)=>a+pedSaldo(p),0),nPed=S.pedidos.filter(p=>p.status==="aberto").length;
+  const sd=saldoCaixa(),pg=pnPer=>pnPer;
+  // meta e projeção (só mês)
+  const dm=new Date(+hoje().slice(0,4),+hoje().slice(5,7),0).getDate(),dh=+hoje().slice(8,10),mesRb=S.log.filter(l=>l.tipo==="venda"&&l.t.slice(0,7)===hoje().slice(0,7)).reduce((a,l)=>a+l.receita,0),proj=dh>0?mesRb/dh*dm:0,pect=pontoEq();
+  // por canal, cor, tamanho
+  const grp=(f)=>{const o={};for(const l of vs){const k=f(l);const x=o[k]||(o[k]={q:0,rec:0,lb:0});x.q+=l.q;x.rec+=l.receita;x.lb+=l.receita-l.custoTotal-(l.imposto||0)-(l.comissao||0)}return Object.entries(o).sort((a,b)=>b[1].rec-a[1].rec)};
+  const porCanal=grp(l=>l.canal==="a"?"Atacado":"Varejo"),porCor=grp(l=>l.cor?nomeCor(l.cor):"Sem cor"),porTam=grp(l=>l.tam||"M");
+  const gastos={};for(const x of cxs)if(x.tipo==="saida"){const k=x.cat||"Outros";gastos[k]=(gastos[k]||0)+x.valor}
+  const gl=Object.entries(gastos).sort((a,b)=>b[1]-a[1]);
+  const cli={};for(const p of S.pedidos){if(p.status==="cancelado"||(p.data||"")<pe.ini)continue;cli[p.clienteId]=(cli[p.clienteId]||0)+pedTotal(p)}
+  const topCli=Object.entries(cli).sort((a,b)=>b[1]-a[1]).slice(0,5);
+  const meses=pnMeses(),mxm=Math.max(...meses.map(x=>x[1].rec),1);
+  const mn=["jan","fev","mar","abr","mai","jun","jul","ago","set","out","nov","dez"];
+  const chips=PN_PER.map(([k,n])=>`<button data-a="pnPer" data-k="${k}" class="${PN.per===k?"sel":""}" style="padding:7px 14px">${n}</button>`).join("");
+  const h3=t=>`<h3 style="margin:20px 0 8px">${t}</h3>`;
+  const modelos=S.modelos.slice().sort((a,b)=>{const la=vs.filter(l=>l.modeloId===a.id).reduce((x,l)=>x+l.receita,0),lb2=vs.filter(l=>l.modeloId===b.id).reduce((x,l)=>x+l.receita,0);return lb2-la||(a.nome<b.nome?-1:1)});
+  const semVenda=!q?`<div class="hint" style="margin:6px 0 0">Ainda não há vendas ${pe.nome}. Os números de venda aparecem assim que você registrar em Peças prontas ou Pedidos. Os custos e lucros por peça abaixo já usam os preços cadastrados.</div>`:"";
+  return `
+  <div class="row" style="gap:6px;flex-wrap:wrap;margin:16px 0 0">${chips}</div>
+  ${semVenda}
+  ${h3("Vendas e lucro "+pe.nome)}
+  <div class="grid g4">
+   ${pnKpi("Faturamento",R(rb),q+" peças vendidas")}
+   ${pnKpi("Lucro bruto",R(lb),"depois de custo, impostos e comissão",lb<0?"bad":"ok")}
+   ${pnKpi("Resultado final",R(rs),"depois dos custos fixos ("+R(fx)+")",rs<0?"bad":"ok")}
+   ${pnKpi("Margem líquida",rb>0?P(rs/rb):"—","margem bruta "+(rb>0?P(lb/rb):"—"),rs<0?"bad":"")}
+  </div>
+  ${h3("Por peça vendida")}
+  <div class="grid g4">
+   ${pnKpi("Preço médio de venda",q?R(pm):"—","por peça")}
+   ${pnKpi("Gasto médio por peça",q?R(cm):"—","tecido, aviamentos, mão de obra")}
+   ${pnKpi("Lucro bruto por peça",q?R(lb/q):"—","preço − custo − impostos",q&&lb<0?"bad":"ok")}
+   ${pnKpi("Lucro final por peça",q?R(rs/q):"—","depois dos fixos",q&&rs<0?"bad":"ok")}
+  </div>
+  <div class="grid g4" style="margin-top:10px">
+   ${pnKpi("Custo das peças vendidas",R(cmv),q&&rb?P(cmv/rb)+" do faturamento":"")}
+   ${pnKpi("Impostos e comissões",R(imp+com),rb?P((imp+com)/rb)+" do faturamento":"")}
+   ${pnKpi("Custos fixos do período",R(fx),q?R(fx/q)+" por peça":"")}
+   ${pnKpi("Peças produzidas",String(prod),"entraram no estoque "+pe.nome)}
+  </div>
+  ${h3("Meta e equilíbrio do mês")}
+  <div class="grid g4">
+   ${pnKpi("Meta do mês",R(S.config.meta),P(Math.min(mesRb/Math.max(S.config.meta,1),9.99))+" atingido")}
+   ${pnKpi("Falta para a meta",R(Math.max(S.config.meta-mesRb,0)),mesRb>=S.config.meta?"meta batida!":"vendidos "+R(mesRb))}
+   ${pnKpi("Projeção do mês",R(proj),dh<dm?"no ritmo de hoje":"mês fechado",proj>=S.config.meta?"ok":"")}
+   ${pnKpi("Ponto de equilíbrio",pect.pecas>0?pect.pecas+" peças":"—",pect.pecas>0?R(pect.valor)+" em vendas":"informe os custos fixos")}
+  </div>
+  ${h3("Estoque e dinheiro parado")}
+  <div class="grid g4">
+   ${pnKpi("Peças prontas",String(estQ),"a custo "+R(estC))}
+   ${pnKpi("Valor das peças prontas",R(estV),"lucro guardado "+R(estV-estC),"ok")}
+   ${pnKpi("Insumos em estoque",R(insV),"tecido, aviamentos, embalagens")}
+   ${pnKpi("Total parado",R(insV+estC),cob!=null?"peças duram ~"+cob+" dias":"sem vendas para calcular giro")}
+  </div>
+  ${h3("Caixa, contas e pedidos")}
+  <div class="grid g4">
+   ${pnKpi("Saldo em caixa",R(sd),"entrou "+R(ent)+" · saiu "+R(sai)+" ("+pe.nome+")",sd<0?"bad":"ok")}
+   ${pnKpi("A pagar",R(aPagar),atrP>0?"atrasado "+R(atrP):"nada atrasado",atrP>0?"bad":"")}
+   ${pnKpi("A receber",R(aRec),atrR>0?"atrasado "+R(atrR):"nada atrasado",atrR>0?"bad":"")}
+   ${pnKpi("Pedidos a entregar",String(nPed),"saldo líquido "+R(sd+aRec-aPagar))}
+  </div>
+  ${h3("Vendas dos últimos 6 meses")}
+  <div class="card">${meses.map(([k,x])=>`<div style="display:grid;grid-template-columns:38px 1fr;gap:8px;align-items:center;margin:6px 0"><span class="hint">${mn[+k.slice(5)-1]}</span><div><div style="height:10px;border-radius:5px;background:#ece8e0;position:relative"><div style="position:absolute;left:0;top:0;height:10px;border-radius:5px;background:#c9e9d6;width:${(x.rec/mxm*100).toFixed(1)}%"></div><div style="position:absolute;left:0;top:0;height:10px;border-radius:5px;background:${x.lb<0?"#d93f2e":"#2bb673"};width:${(Math.max(x.lb,0)/mxm*100).toFixed(1)}%"></div></div><div style="font-size:12.5px;margin-top:2px">${R(x.rec)} <span class="hint">· ${x.q} peças · lucro bruto</span> <b class="${x.lb<0?"bad":""}">${R(x.lb)}</b></div></div></div>`).join("")}<div class="hint">Barra clara = faturamento; verde = lucro bruto.</div></div>
+  ${h3("Gasto e lucro de cada modelo (1 peça)")}
+  <div class="hint">Barra mostra para onde vai cada real do preço de venda. Verde = o que sobra de lucro.</div>
+  ${modelos.map(m=>pnModeloCard(m,vs,pe)).join("")}
+  ${q?`${h3("Quem mais vende "+pe.nome)}
+  <div class="grid g2">
+   <div class="card"><b>Por canal</b>${pnLista(porCanal.map(([k,x])=>[k,x.rec,x.q+" peças"]))}</div>
+   <div class="card"><b>Por cor</b>${pnLista(porCor.map(([k,x])=>[k,x.rec,x.q+" peças"]))}</div>
+   <div class="card"><b>Por tamanho</b>${pnLista(porTam.map(([k,x])=>[k,x.rec,x.q+" peças"]))}</div>
+   ${topCli.length?`<div class="card"><b>Melhores clientes</b>${pnLista(topCli.map(([id,v])=>[esc(nomeCli(id)),v]))}</div>`:""}
+  </div>`:""}
+  ${gl.length?`${h3("Para onde foi o dinheiro "+pe.nome)}<div class="card">${pnLista(gl.map(([k,v])=>[esc(k),v]))}<div class="hint" style="margin-top:6px">Saídas do caixa por categoria (compras de insumos, contas pagas).</div></div>`:""}
+  `}
+
 function painel(){
   const tec=S.insumos.filter(i=>i.tipo==="tecido");
   const mt=tec.reduce((a,i)=>a+Math.max(i.qtd,0),0), vt=tec.reduce((a,i)=>a+Math.max(i.qtd,0)*i.custo,0);
   let nPecas=0,vCusto=0,vVenda=0;
   for(const m of S.modelos){const q=estTot(m.id);nPecas+=q;vCusto+=q*custo(m).total;vVenda+=q*m.precoV}
   const D=dre();const prog=Math.min(1,D.rb/S.config.meta);
-  const al=alertas();
+  const al=alertas().sort((a,b)=>"ryg".indexOf(a[0])-"ryg".indexOf(b[0]));
   const lm=S.modelos.map(m=>{const c=custo(m),pp=pecasPossiveis(m),r=res(m,m.precoV);
     return `<tr><td><span class="dot" style="background:${esc(m.cor)}"></span>${esc(m.nome)}</td><td class="rt">${N(100/cmEf(m),1)}</td><td class="rt"><b>${pp.n}</b></td><td class="mut">${pp.n===0?esc(pp.quem):""}</td><td class="rt">${R(c.total)}</td><td class="rt ${r.liq>=0?"ok":"bad"}">${R(r.liq)}</td><td class="rt">${P(r.mg)}</td></tr>`}).join("");
   const ab=abc();
@@ -494,7 +619,8 @@ function painel(){
    <div class="card kpi"><div class="l">Peças prontas</div><div class="v">${nPecas}</div><div class="s">custo ${R(vCusto)} · venda ${R(vVenda)}</div></div>
    <div class="card kpi"><div class="l">Lucro guardado no estoque</div><div class="v ok">${R(vVenda-vCusto)}</div><div class="s">se vender tudo no varejo</div></div>
   </div>
-  <div class="card" style="margin-top:12px"><h3>O que fazer agora</h3>${al.length?al.map(([c,t])=>`<div class="al ${c}">${esc(t)}</div>`).join(""):`<div class="hint">Tudo em ordem: nenhum alerta no momento.</div>`}</div>
+  <div class="card" style="margin-top:12px"><h3>O que fazer agora</h3>${al.length?al.slice(0,PN.al?al.length:4).map(([c,t])=>`<div class="al ${c}">${esc(t)}</div>`).join("")+(al.length>4?`<div class="row" style="margin-top:6px"><button class="sm" data-a="pnAl">${PN.al?"Mostrar só os principais":"Ver todos os avisos ("+al.length+")"}</button></div>`:""):`<div class="hint">Tudo em ordem: nenhum alerta no momento.</div>`}</div>
+  ${painelIndic()}
   <div class="grid g2" style="margin-top:12px">
    <div class="card"><h3>Resultado do mês (DRE)</h3>
     ${[["Vendas brutas",D.rb],["(−) Impostos",-D.imp],["(−) Comissões e taxas",-D.com],["= Receita líquida",D.rl,1],["(−) Custo das peças vendidas",-D.cmv],["= Lucro bruto",D.lb,1],["(−) Custos fixos do mês",-D.fx],["= Resultado",D.rs,2]].map(([l,v,b])=>`<div class="row" style="justify-content:space-between;padding:3px 0;${b?"border-top:1px solid #eee;font-weight:700":""}"><span>${l}</span><span class="${b===2?(v>=0?"ok":"bad"):""}">${R(v)}</span></div>`).join("")}
@@ -1908,6 +2034,8 @@ document.addEventListener("click",e=>{
 
     if(NM.cor&&!S.cores.includes(NM.cor))S.cores.push(NM.cor);S.modelos.push(m);log("ajuste",`Novo modelo cadastrado pela foto: ${m.nome} (${N(m.cm,1)} cm de tecido por peça)`);
     NM.pecas=[];NM.atual=[];NM.cal=[];NM.cal4=[];NM.rect=0;NM.rectImg=null;NM.orig=null;NM.bmp=null;NM.nome="";NM.preco=0;mensagem=`Modelo “${m.nome}” cadastrado. Confira a ficha em Modelos e preço e produza em Produção e vendas.`;S.config.tabAtual="modelos";tab="modelos";salvar();window.scrollTo(0,0);return render()}
+  if(a==="pnAl"){PN.al=!PN.al;return render()}
+  if(a==="pnPer"){PN.per=k;return render()}
   if(a==="prFiltro"){PR.filtro=k;return render()}
   if(a==="prAbre"){const m=mod(id);PR.f={mid:id,tipo:k,t:"M",c:"",q:"",p:"",canal:"v",baixa:false,motivo:""};PR.edit=null;PR.forcar=false;return render()}
   if(a==="prFecha"){PR.f=null;PR.forcar=false;return render()}
