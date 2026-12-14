@@ -151,7 +151,7 @@ body.trancado #bnav{display:none}
 </style>
 </head>
 <body class="trancado">
-<div id="lock"><div class="box"><h2>Abastecimento e financeiro</h2><p>Digite a senha para entrar.</p><div id="lockf"><input type="password" id="lockp" placeholder="Senha" autocomplete="off"><button type="button" id="lockb">Entrar</button></div><div class="err" id="locke"></div><div style="margin-top:18px;font-size:11px;color:#a39d92">v27</div></div></div>
+<div id="lock"><div class="box"><h2>Abastecimento e financeiro</h2><p>Digite a senha para entrar.</p><div id="lockf"><input type="password" id="lockp" placeholder="Senha" autocomplete="off"><button type="button" id="lockb">Entrar</button></div><div class="err" id="locke"></div><div style="margin-top:18px;font-size:11px;color:#a39d92">v28</div></div></div>
 <script>
 /* ============ SENHA DE ENTRADA ============ */
 const SEN0={salt:"34f05c2dfa927fbb54e9e6079072fe96",hash:"3858535b0ab38855a424a9d9f88e7a208b8cd083c1b7d8b30d2e2ee88424c2ae",it:150000};
@@ -205,7 +205,7 @@ function iniciaLock(){
   document.getElementById("lockp").addEventListener("keydown",ev=>{if(ev.key==="Enter"||ev.keyCode===13)tenta(ev)});
 }
 iniciaLock();
-window.addEventListener("error",ev=>{const er=document.getElementById("locke");if(er&&document.body.classList.contains("trancado")&&!er.textContent)er.textContent="Erro no sistema: "+(ev.message||"desconhecido")+" (v27)"});
+window.addEventListener("error",ev=>{const er=document.getElementById("locke");if(er&&document.body.classList.contains("trancado")&&!er.textContent)er.textContent="Erro no sistema: "+(ev.message||"desconhecido")+" (v28)"});
 </script>
 <header><h1>Abastecimento e financeiro das peças</h1><div id="aviso">carregando…</div></header>
 <nav id="nav"></nav>
@@ -513,7 +513,7 @@ function pnMeses(){
   const mp={};for(const l of S.log){if(l.tipo!=="venda")continue;const k=l.t.slice(0,7);const o=mp[k]||(mp[k]={rec:0,lb:0,q:0});o.rec+=l.receita;o.lb+=l.receita-l.custoTotal-(l.imposto||0)-(l.comissao||0);o.q+=l.q}
   const h=hoje(),ks=[];let y=+h.slice(0,4),m=+h.slice(5,7);for(let i=0;i<6;i++){ks.unshift(y+"-"+String(m).padStart(2,"0"));m--;if(m<1){m=12;y--}}
   return ks.map(k=>[k,mp[k]||{rec:0,lb:0,q:0}])}
-function painelIndic(){
+function painelIndic(parte){
   const pe=pnPeriodo(),vs=S.log.filter(l=>l.tipo==="venda"&&l.t.slice(0,10)>=pe.ini);
   const q=vs.reduce((a,l)=>a+l.q,0),rb=vs.reduce((a,l)=>a+l.receita,0),cmv=vs.reduce((a,l)=>a+l.custoTotal,0),imp=vs.reduce((a,l)=>a+(l.imposto||0),0),com=vs.reduce((a,l)=>a+(l.comissao||0),0);
   const rl=rb-imp-com,lb=rl-cmv,fx=S.config.fixos*pe.meses,rs=lb-fx;
@@ -541,14 +541,35 @@ function painelIndic(){
   const h3=t=>`<h3 style="margin:20px 0 8px">${t}</h3>`;
   const modelos=S.modelos.slice().sort((a,b)=>{const la=vs.filter(l=>l.modeloId===a.id).reduce((x,l)=>x+l.receita,0),lb2=vs.filter(l=>l.modeloId===b.id).reduce((x,l)=>x+l.receita,0);return lb2-la||(a.nome<b.nome?-1:1)});
   const semVenda=!q?`<div class="hint" style="margin:6px 0 0">Ainda não há vendas ${pe.nome}. Os números de venda aparecem assim que você registrar em Peças prontas ou Pedidos. Os custos e lucros por peça abaixo já usam os preços cadastrados.</div>`:"";
-  return `
+  // gasto com insumos (compras) no período
+  const compras=S.log.filter(l=>l.tipo==="compra"&&l.insumoId&&!l.desfeito&&l.t.slice(0,10)>=pe.ini&&l.v>0);
+  const gIns=compras.reduce((a,l)=>a+l.v,0),gTipo={};for(const l of compras){const i=ins(l.insumoId),k=i?(i.tipo==="tecido"?"Tecido":i.tipo==="embalagem"?"Embalagens":"Aviamentos"):"Outros";gTipo[k]=(gTipo[k]||0)+l.v}
+  const gtl=Object.entries(gTipo).sort((a,b)=>b[1]-a[1]);
+  const linha=(l,v,b,c)=>`<div style="display:flex;justify-content:space-between;gap:10px;padding:${b?"9px":"6px"} 0;${b?"border-top:1px solid var(--line);font-weight:800;font-size:16px":"font-size:14.5px"}"><span>${l}</span><span class="${c||""}">${R(v)}</span></div>`;
+  const topo=`
   <div class="row" style="gap:6px;flex-wrap:wrap;margin:16px 0 0">${chips}</div>
-  ${semVenda}
-  ${h3("Vendas e lucro "+pe.nome)}
+  <div class="card" style="margin-top:10px"><h3 style="margin:0 0 6px">Resumo ${pe.nome}</h3>
+   ${linha("Vendas (faturamento)",rb)}
+   ${linha("(−) Impostos e comissões",-(imp+com),0,"mut")}
+   ${linha("(−) Insumos gastos nas peças vendidas",-cmv,0,"mut")}
+   ${linha("= Lucro bruto",lb,1,lb<0?"bad":"ok")}
+   ${linha("(−) Custos fixos do período",-fx,0,"mut")}
+   ${linha("= Lucro líquido",rs,1,rs<0?"bad":"ok")}
+   <div style="margin-top:12px;padding:10px;border-radius:12px;background:#faf8f4;border:1px solid var(--line)">
+    <div style="display:flex;justify-content:space-between;gap:10px"><b>Comprei de insumos ${pe.nome}</b><b>${R(gIns)}</b></div>
+    ${gtl.length?`<div class="hint" style="margin-top:4px">${gtl.map(([k,v])=>k+" "+R(v)).join(" · ")}</div>`:`<div class="hint" style="margin-top:4px">Nenhuma compra lançada ${pe.nome}. Lance em Estoque → Insumos → Comprei.</div>`}
+    <div class="hint" style="margin-top:4px">Ainda em estoque (não virou peça): ${R(insV)} em insumos.</div></div>
+   <div style="margin-top:8px;padding:10px;border-radius:12px;background:#faf8f4;border:1px solid var(--line)">
+    <div style="display:flex;justify-content:space-between;gap:10px"><b>Resultado de caixa ${pe.nome}</b><b class="${ent-sai<0?"bad":"ok"}">${R(ent-sai)}</b></div>
+    <div class="hint" style="margin-top:4px">entrou ${R(ent)} − saiu ${R(sai)} (compras, contas pagas e outras saídas)</div></div>
+   ${semVenda}
+   <div class="hint" style="margin-top:8px">Lucro bruto = vendas menos impostos, comissões e o custo dos insumos das peças vendidas. Lucro líquido = lucro bruto menos os custos fixos do período (configure em Preços e mercado).</div></div>`;
+  if(parte==="topo")return topo;
+  return `
   <div class="grid g4">
    ${pnKpi("Faturamento",R(rb),q+" peças vendidas")}
    ${pnKpi("Lucro bruto",R(lb),"depois de custo, impostos e comissão",lb<0?"bad":"ok")}
-   ${pnKpi("Resultado final",R(rs),"depois dos custos fixos ("+R(fx)+")",rs<0?"bad":"ok")}
+   ${pnKpi("Lucro líquido",R(rs),"depois dos custos fixos ("+R(fx)+")",rs<0?"bad":"ok")}
    ${pnKpi("Margem líquida",rb>0?P(rs/rb):"—","margem bruta "+(rb>0?P(lb/rb):"—"),rs<0?"bad":"")}
   </div>
   ${h3("Por peça vendida")}
@@ -556,12 +577,13 @@ function painelIndic(){
    ${pnKpi("Preço médio de venda",q?R(pm):"—","por peça")}
    ${pnKpi("Gasto médio por peça",q?R(cm):"—","tecido, aviamentos, mão de obra")}
    ${pnKpi("Lucro bruto por peça",q?R(lb/q):"—","preço − custo − impostos",q&&lb<0?"bad":"ok")}
-   ${pnKpi("Lucro final por peça",q?R(rs/q):"—","depois dos fixos",q&&rs<0?"bad":"ok")}
+   ${pnKpi("Lucro líquido por peça",q?R(rs/q):"—","depois dos fixos",q&&rs<0?"bad":"ok")}
   </div>
   <div class="grid g4" style="margin-top:10px">
    ${pnKpi("Custo das peças vendidas",R(cmv),q&&rb?P(cmv/rb)+" do faturamento":"")}
    ${pnKpi("Impostos e comissões",R(imp+com),rb?P((imp+com)/rb)+" do faturamento":"")}
    ${pnKpi("Custos fixos do período",R(fx),q?R(fx/q)+" por peça":"")}
+   ${pnKpi("Comprei de insumos",R(gIns),"tecido, aviamentos e embalagens")}
    ${pnKpi("Peças produzidas",String(prod),"entraram no estoque "+pe.nome)}
   </div>
   ${h3("Meta e equilíbrio do mês")}
@@ -619,8 +641,9 @@ function painel(){
    <div class="card kpi"><div class="l">Peças prontas</div><div class="v">${nPecas}</div><div class="s">custo ${R(vCusto)} · venda ${R(vVenda)}</div></div>
    <div class="card kpi"><div class="l">Lucro guardado no estoque</div><div class="v ok">${R(vVenda-vCusto)}</div><div class="s">se vender tudo no varejo</div></div>
   </div>
+  ${painelIndic("topo")}
   <div class="card" style="margin-top:12px"><h3>O que fazer agora</h3>${al.length?al.slice(0,PN.al?al.length:4).map(([c,t])=>`<div class="al ${c}">${esc(t)}</div>`).join("")+(al.length>4?`<div class="row" style="margin-top:6px"><button class="sm" data-a="pnAl">${PN.al?"Mostrar só os principais":"Ver todos os avisos ("+al.length+")"}</button></div>`:""):`<div class="hint">Tudo em ordem: nenhum alerta no momento.</div>`}</div>
-  ${painelIndic()}
+  ${painelIndic("resto")}
   <div class="grid g2" style="margin-top:12px">
    <div class="card"><h3>Resultado do mês (DRE)</h3>
     ${[["Vendas brutas",D.rb],["(−) Impostos",-D.imp],["(−) Comissões e taxas",-D.com],["= Receita líquida",D.rl,1],["(−) Custo das peças vendidas",-D.cmv],["= Lucro bruto",D.lb,1],["(−) Custos fixos do mês",-D.fx],["= Resultado",D.rs,2]].map(([l,v,b])=>`<div class="row" style="justify-content:space-between;padding:3px 0;${b?"border-top:1px solid #eee;font-weight:700":""}"><span>${l}</span><span class="${b===2?(v>=0?"ok":"bad"):""}">${R(v)}</span></div>`).join("")}
