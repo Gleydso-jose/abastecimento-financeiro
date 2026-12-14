@@ -151,7 +151,7 @@ body.trancado #bnav{display:none}
 </style>
 </head>
 <body class="trancado">
-<div id="lock"><div class="box"><h2>Abastecimento e financeiro</h2><p>Digite a senha para entrar.</p><div id="lockf"><input type="password" id="lockp" placeholder="Senha" autocomplete="off"><button type="button" id="lockb">Entrar</button></div><div class="err" id="locke"></div><div style="margin-top:18px;font-size:11px;color:#a39d92">v31</div></div></div>
+<div id="lock"><div class="box"><h2>Abastecimento e financeiro</h2><p>Digite a senha para entrar.</p><div id="lockf"><input type="password" id="lockp" placeholder="Senha" autocomplete="off"><button type="button" id="lockb">Entrar</button></div><div class="err" id="locke"></div><div style="margin-top:18px;font-size:11px;color:#a39d92">v32</div></div></div>
 <script>
 /* ============ SENHA DE ENTRADA ============ */
 const SEN0={salt:"34f05c2dfa927fbb54e9e6079072fe96",hash:"3858535b0ab38855a424a9d9f88e7a208b8cd083c1b7d8b30d2e2ee88424c2ae",it:150000};
@@ -205,7 +205,7 @@ function iniciaLock(){
   document.getElementById("lockp").addEventListener("keydown",ev=>{if(ev.key==="Enter"||ev.keyCode===13)tenta(ev)});
 }
 iniciaLock();
-window.addEventListener("error",ev=>{const er=document.getElementById("locke");if(er&&document.body.classList.contains("trancado")&&!er.textContent)er.textContent="Erro no sistema: "+(ev.message||"desconhecido")+" (v31)"});
+window.addEventListener("error",ev=>{const er=document.getElementById("locke");if(er&&document.body.classList.contains("trancado")&&!er.textContent)er.textContent="Erro no sistema: "+(ev.message||"desconhecido")+" (v32)"});
 </script>
 <header><h1>Abastecimento e financeiro das peças</h1><div id="aviso">carregando…</div></header>
 <nav id="nav"></nav>
@@ -252,7 +252,7 @@ function completaFicha(m){
 /* ============ dados iniciais ============ */
 function seed(){
   const T="i_ribana",L="i_linha",E="i_elas",Q="i_etiq",B="i_emb";
-  const base=(id,nome,cor,cm,viesLen,pv,extra)=>({id,nome,cor,cm,viesCm:Math.round(viesLen*3.5/110*100)/100,viesOn:false,tecidoId:T,extra:0,precoV:pv,precoA:null,mercado:null,
+  const base=(id,nome,cor,cm,viesLen,pv,extra)=>({id,nome,cor,cm,viesCm:Math.round(viesLen*3.5/110*100)/100,viesOn:false,tecidoId:T,extra:0,mo:4,precoV:pv,precoA:null,mercado:null,
      linhas:[{insumoId:L,qtd:1}].concat(extra||[])});
   const ins=(id,nome,tipo,un,custo,min,prazo)=>({id,nome,tipo,un,qtd:0,custo,min,prazo:prazo||7,cor:""});
   const D={versao:2,fornecedores:[],lixeira:[],enc:{larg:110,marg:1,girar:false,linhas:[]},clientes:[],pedidos:[],seqPedido:0,contas:[],caixa:[],
@@ -340,6 +340,7 @@ function migra(d){
       for(const l of bm.linhas){if(falta(l.insumoId))volta(l.insumoId);
         if(d.insumos.some(i=>i.id===l.insumoId)&&!m.linhas.some(z=>z.insumoId===l.insumoId)&&!(d.lixeira||[]).some(x=>x.ins&&x.ins.id===l.insumoId))m.linhas.push({insumoId:l.insumoId,qtd:l.qtd})}}
     if(rest.length)d._rep=[...new Set(rest)]}
+  if(!d.mo4){d.mo4=true;d.modelos.forEach(m=>{if(!m.mo)m.mo=4})}
   for(const m of d.modelos){if(!d.insumos.some(i=>i.id===m.tecidoId)){const t=d.insumos.find(i=>i.tipo==="tecido");if(t)m.tecidoId=t.id}}
   // estoque antigo (por modelo) vira tamanho M
   for(const k of Object.keys(d.estoque)){const n=k.split("|").length;if(n<3){const nk=n===1?k+"|M|":k+"|";d.estoque[nk]=(d.estoque[nk]||0)+d.estoque[k];delete d.estoque[k]}}
@@ -453,8 +454,13 @@ function ir(t){tab=t;mensagem="";S.config.tabAtual=t;salvar();window.scrollTo(0,
 
 /* ============ PAINEL ============ */
 function vendasMes(){const mes=hoje().slice(0,7);return S.log.filter(l=>l.tipo==="venda"&&l.t.slice(0,7)===mes)}
+function cmvDe(l){ // custo das peças de uma venda: usa o gravado; se estava zerado, recalcula com o custo atual
+  const m=mod(l.modeloId),c=m?custo(m,0,l.tam,l.cor):null;
+  const tot=l.custoTotal>0?l.custoTotal:(c?c.total*l.q:0);
+  const fmo=c&&c.total>0?Math.min(1,c.mo/c.total):0;
+  return {tot,mo:tot*fmo,ins:tot*(1-fmo)}}
 function dre(){
-  const v=vendasMes();const rb=v.reduce((a,l)=>a+l.receita,0),imp=v.reduce((a,l)=>a+(l.imposto||0),0),com=v.reduce((a,l)=>a+(l.comissao||0),0),cmv=v.reduce((a,l)=>a+l.custoTotal,0);
+  const v=vendasMes();const rb=v.reduce((a,l)=>a+l.receita,0),imp=v.reduce((a,l)=>a+(l.imposto||0),0),com=v.reduce((a,l)=>a+(l.comissao||0),0),cmv=v.reduce((a,l)=>a+cmvDe(l).tot,0);
   const rl=rb-imp-com,lb=rl-cmv,fx=S.config.fixos,rs=lb-fx;
   return {rb,imp,com,rl,cmv,lb,fx,rs,n:v.reduce((a,l)=>a+l.q,0)};
 }
@@ -482,7 +488,7 @@ function pontoEq(){
 }
 function abc(){
   const mapa={};const lim=Date.now()-90*864e5;
-  for(const l of S.log){if(l.tipo!=="venda"||new Date(l.t).getTime()<lim)continue;const m=mod(l.modeloId);if(!m)continue;mapa[m.id]=(mapa[m.id]||0)+(l.receita-l.custoTotal-(l.imposto||0)-(l.comissao||0))}
+  for(const l of S.log){if(l.tipo!=="venda"||new Date(l.t).getTime()<lim)continue;const m=mod(l.modeloId);if(!m)continue;mapa[m.id]=(mapa[m.id]||0)+(l.receita-cmvDe(l).tot-(l.imposto||0)-(l.comissao||0))}
   const arr=Object.entries(mapa).sort((a,b)=>b[1]-a[1]);const tot=arr.reduce((a,x)=>a+x[1],0);let ac=0;
   return arr.map(([id,v])=>{ac+=v;const p=ac/tot;return {m:mod(id),v,cls:p<=0.8?"A":p<=0.95?"B":"C"}});
 }
@@ -504,7 +510,7 @@ function pnLista(linhas,fmt){ // [[nome,valor,extra]]
   const mx=Math.max(...linhas.map(x=>Math.abs(x[1])),1);
   return linhas.map(x=>`<div style="margin:7px 0"><div style="display:flex;justify-content:space-between;gap:8px;font-size:14px"><span>${x[0]}</span><b>${fmt?fmt(x[1]):R(x[1])}${x[2]?` <span class="hint" style="font-weight:400">${x[2]}</span>`:""}</b></div><div style="height:7px;border-radius:4px;background:#ece8e0;margin-top:3px"><div style="height:7px;border-radius:4px;background:${x[1]<0?"#d93f2e":"#2bb673"};width:${Math.max(2,Math.abs(x[1])/mx*100).toFixed(0)}%"></div></div></div>`).join("")}
 function pnModeloCard(m,vs,pe){
-  const v=vs.filter(l=>l.modeloId===m.id),q=v.reduce((a,l)=>a+l.q,0),rec=v.reduce((a,l)=>a+l.receita,0),cmv=v.reduce((a,l)=>a+l.custoTotal,0),imp=v.reduce((a,l)=>a+(l.imposto||0)+(l.comissao||0),0),lb=rec-cmv-imp;
+  const v=vs.filter(l=>l.modeloId===m.id),q=v.reduce((a,l)=>a+l.q,0),rec=v.reduce((a,l)=>a+l.receita,0),cmv=v.reduce((a,l)=>a+cmvDe(l).tot,0),imp=v.reduce((a,l)=>a+(l.imposto||0)+(l.comissao||0),0),lb=rec-cmv-imp;
   const p=m.precoV,c=custo(m),tx=p*taxas(),rt=rateio(),lu=p-c.total-tx-rt,mg=p>0?lu/p:0;
   const seg=[["Tecido",c.tec,"#c9b99a"],["Aviamentos",c.avi,"#a8b9a0"],["Mão de obra",c.mo,"#8fa8c8"],["Extras",c.extra,"#d9c27a"],["Impostos e comissão",tx,"#d7a6a0"],["Custos fixos (rateio)",rt,"#bdb5a8"]].filter(x=>x[1]>0.0049);
   const tot=Math.max(p,seg.reduce((a,x)=>a+x[1],0),0.01);
@@ -521,7 +527,7 @@ function pnModeloCard(m,vs,pe){
     <div><span class="hint">Estoque pronto</span><br><b>${est}</b> peças${cob!=null?` · dura ~${cob} dias`:""}</div>
     <div><span class="hint">Preço mínimo (sem prejuízo)</span><br><b>${R((c.total+rt)/(1-taxas()||1))}</b></div></div></div>`}
 function pnMeses(){
-  const mp={};for(const l of S.log){if(l.tipo!=="venda")continue;const k=l.t.slice(0,7);const o=mp[k]||(mp[k]={rec:0,lb:0,q:0});o.rec+=l.receita;o.lb+=l.receita-l.custoTotal-(l.imposto||0)-(l.comissao||0);o.q+=l.q}
+  const mp={};for(const l of S.log){if(l.tipo!=="venda")continue;const k=l.t.slice(0,7);const o=mp[k]||(mp[k]={rec:0,lb:0,q:0});o.rec+=l.receita;o.lb+=l.receita-cmvDe(l).tot-(l.imposto||0)-(l.comissao||0);o.q+=l.q}
   const h=hoje(),ks=[];let y=+h.slice(0,4),m=+h.slice(5,7);for(let i=0;i<6;i++){ks.unshift(y+"-"+String(m).padStart(2,"0"));m--;if(m<1){m=12;y--}}
   return ks.map(k=>[k,mp[k]||{rec:0,lb:0,q:0}])}
 function pnCustoPeca(){
@@ -539,7 +545,7 @@ function pnCustoPeca(){
    ${S.modelos.map(bloco).join("")}</div>`}
 function painelIndic(parte){
   const pe=pnPeriodo(),vs=S.log.filter(l=>l.tipo==="venda"&&l.t.slice(0,10)>=pe.ini);
-  const q=vs.reduce((a,l)=>a+l.q,0),rb=vs.reduce((a,l)=>a+l.receita,0),cmv=vs.reduce((a,l)=>a+l.custoTotal,0),imp=vs.reduce((a,l)=>a+(l.imposto||0),0),com=vs.reduce((a,l)=>a+(l.comissao||0),0);
+  const q=vs.reduce((a,l)=>a+l.q,0),rb=vs.reduce((a,l)=>a+l.receita,0),cmv=vs.reduce((a,l)=>a+cmvDe(l).tot,0),cmvIns=vs.reduce((a,l)=>a+cmvDe(l).ins,0),cmvMo=vs.reduce((a,l)=>a+cmvDe(l).mo,0),imp=vs.reduce((a,l)=>a+(l.imposto||0),0),com=vs.reduce((a,l)=>a+(l.comissao||0),0);
   const rl=rb-imp-com,lb=rl-cmv,fx=S.config.fixos*pe.meses,rs=lb-fx;
   const pm=q?rb/q:0,cm=q?cmv/q:0;
   const prod=S.log.filter(l=>l.tipo==="producao"&&l.modeloId&&l.t.slice(0,10)>=pe.ini).reduce((a,l)=>a+(l.q||0),0);
@@ -553,7 +559,7 @@ function painelIndic(parte){
   // meta e projeção (só mês)
   const dm=new Date(+hoje().slice(0,4),+hoje().slice(5,7),0).getDate(),dh=+hoje().slice(8,10),mesRb=S.log.filter(l=>l.tipo==="venda"&&l.t.slice(0,7)===hoje().slice(0,7)).reduce((a,l)=>a+l.receita,0),proj=dh>0?mesRb/dh*dm:0,pect=pontoEq();
   // por canal, cor, tamanho
-  const grp=(f)=>{const o={};for(const l of vs){const k=f(l);const x=o[k]||(o[k]={q:0,rec:0,lb:0});x.q+=l.q;x.rec+=l.receita;x.lb+=l.receita-l.custoTotal-(l.imposto||0)-(l.comissao||0)}return Object.entries(o).sort((a,b)=>b[1].rec-a[1].rec)};
+  const grp=(f)=>{const o={};for(const l of vs){const k=f(l);const x=o[k]||(o[k]={q:0,rec:0,lb:0});x.q+=l.q;x.rec+=l.receita;x.lb+=l.receita-cmvDe(l).tot-(l.imposto||0)-(l.comissao||0)}return Object.entries(o).sort((a,b)=>b[1].rec-a[1].rec)};
   const porCanal=grp(l=>l.canal==="a"?"Atacado":"Varejo"),porCor=grp(l=>l.cor?nomeCor(l.cor):"Sem cor"),porTam=grp(l=>l.tam||"M");
   const gastos={};for(const x of cxs)if(x.tipo==="saida"){const k=x.cat||"Outros";gastos[k]=(gastos[k]||0)+x.valor}
   const gl=Object.entries(gastos).sort((a,b)=>b[1]-a[1]);
@@ -566,6 +572,9 @@ function painelIndic(parte){
   const modelos=S.modelos.slice().sort((a,b)=>{const la=vs.filter(l=>l.modeloId===a.id).reduce((x,l)=>x+l.receita,0),lb2=vs.filter(l=>l.modeloId===b.id).reduce((x,l)=>x+l.receita,0);return lb2-la||(a.nome<b.nome?-1:1)});
   const semVenda=!q?`<div class="hint" style="margin:6px 0 0">Ainda não há vendas ${pe.nome}. Os números de venda aparecem assim que você registrar em Peças prontas ou Pedidos. Os custos e lucros por peça abaixo já usam os preços cadastrados.</div>`:"";
   // gasto com insumos (compras) no período
+  const usoL=S.log.filter(l=>l.tipo==="uso"&&!l.desfeito&&l.t.slice(0,10)>=pe.ini);
+  const usoIns=usoL.reduce((a,l)=>a+(l.insumoId?l.q*(l.antCusto||0):(l.insValor||0)),0);
+  const usoTec=usoL.reduce((a,l)=>{const i=l.insumoId?ins(l.insumoId):null;return a+(i&&i.tipo==="tecido"?l.q:0)},0);
   const compras=S.log.filter(l=>l.tipo==="compra"&&l.insumoId&&!l.desfeito&&l.t.slice(0,10)>=pe.ini&&l.v>0);
   const gIns=compras.reduce((a,l)=>a+l.v,0),gTipo={};for(const l of compras){const i=ins(l.insumoId),k=i?(i.tipo==="tecido"?"Tecido":i.tipo==="embalagem"?"Embalagens":"Aviamentos"):"Outros";gTipo[k]=(gTipo[k]||0)+l.v}
   const gtl=Object.entries(gTipo).sort((a,b)=>b[1]-a[1]);
@@ -575,19 +584,22 @@ function painelIndic(parte){
   <div class="card" style="margin-top:10px"><h3 style="margin:0 0 6px">Resumo ${pe.nome}</h3>
    ${linha("Vendas (faturamento)",rb)}
    ${linha("(−) Impostos e comissões",-(imp+com),0,"mut")}
-   ${linha("(−) Insumos gastos nas peças vendidas",-cmv,0,"mut")}
+   ${linha("(−) Insumos gastos nas peças vendidas",-cmvIns,0,"mut")}
+   ${linha("(−) Mão de obra das peças vendidas",-cmvMo,0,"mut")}
    ${linha("= Lucro bruto",lb,1,lb<0?"bad":"ok")}
    ${linha("(−) Custos fixos do período",-fx,0,"mut")}
    ${linha("= Lucro líquido",rs,1,rs<0?"bad":"ok")}
    <div style="margin-top:12px;padding:10px;border-radius:12px;background:#faf8f4;border:1px solid var(--line)">
     <div style="display:flex;justify-content:space-between;gap:10px"><b>Comprei de insumos ${pe.nome}</b><b>${R(gIns)}</b></div>
     ${gtl.length?`<div class="hint" style="margin-top:4px">${gtl.map(([k,v])=>k+" "+R(v)).join(" · ")}</div>`:`<div class="hint" style="margin-top:4px">Nenhuma compra lançada ${pe.nome}. Lance em Estoque → Insumos → Comprei.</div>`}
-    <div class="hint" style="margin-top:4px">Ainda em estoque (não virou peça): ${R(insV)} em insumos.</div></div>
+    <div class="hint" style="margin-top:4px">Ainda em estoque (não virou peça): ${R(insV)} em insumos.</div>
+    <div style="display:flex;justify-content:space-between;gap:10px;margin-top:8px"><b>Usei na produção ${pe.nome}</b><b>${R(usoIns)}</b></div>
+    <div class="hint" style="margin-top:4px">${usoTec>0?N(usoTec,2)+" m de tecido e demais insumos que saíram do estoque ao costurar.":"Insumos que saíram do estoque ao costurar (lançamentos “Usei” e “costurei agora”)."}</div></div>
    <div style="margin-top:8px;padding:10px;border-radius:12px;background:#faf8f4;border:1px solid var(--line)">
     <div style="display:flex;justify-content:space-between;gap:10px"><b>Resultado de caixa ${pe.nome}</b><b class="${ent-sai<0?"bad":"ok"}">${R(ent-sai)}</b></div>
     <div class="hint" style="margin-top:4px">entrou ${R(ent)} − saiu ${R(sai)} (compras, contas pagas e outras saídas)</div></div>
    ${semVenda}
-   <div class="hint" style="margin-top:8px">Lucro bruto = vendas menos impostos, comissões e o custo dos insumos das peças vendidas. Lucro líquido = lucro bruto menos os custos fixos do período (configure em Preços e mercado).</div></div>${pnCustoPeca()}`;
+   <div class="hint" style="margin-top:8px">Lucro bruto = vendas menos impostos, comissões, os insumos e a mão de obra das peças vendidas. Lucro líquido = lucro bruto menos os custos fixos do período (configure em Preços e mercado).</div></div>${pnCustoPeca()}`;
   if(parte==="topo")return topo;
   return `
   <div class="grid g4">
@@ -881,7 +893,7 @@ function prOk(){
   PR.f=null;salvar();render()}
 function prCartao(m){
   const q=estTot(m.id),cu=custo(m).total,nv=prNivel(m,q);
-  const v31=S.log.filter(l=>l.tipo==="venda"&&l.modeloId===m.id&&diasDesde(l.t)<=30).reduce((a,l)=>a+l.q,0),cob=v31>0?Math.round(q/(v31/30)):null;
+  const v32=S.log.filter(l=>l.tipo==="venda"&&l.modeloId===m.id&&diasDesde(l.t)<=30).reduce((a,l)=>a+l.q,0),cob=v32>0?Math.round(q/(v32/30)):null;
   const cs=[...new Set(chavesMod(m.id).filter(k=>S.estoque[k]!==0).map(k=>k.split("|")[2]))].sort();
   const grade=cs.length?cs.map(c=>`<div style="display:flex;justify-content:space-between;gap:8px;padding:4px 0;border-top:1px solid var(--line)"><span>${c?dotCor(c)+esc(c):"Sem cor"}</span><span>${TAMS.map(t=>`<span style="margin-left:10px;color:${est(m.id,t,c)<0?"#d93f2e":"inherit"}"><span class="hint">${t}</span> <b>${est(m.id,t,c)}</b></span>`).join("")}</span></div>`).join(""):`<div class="hint">Nenhuma peça em estoque.</div>`;
   const f=PR.f&&PR.f.mid===m.id?PR.f:null;const ativo=k=>f&&f.tipo===k?"sel":"";
@@ -1048,8 +1060,8 @@ function telaPecas(){
   const copt=optCores("");
   const semEst=S.modelos.filter(m=>chavesMod(m.id).length===0);
   const linhas=S.modelos.filter(m=>chavesMod(m.id).length>0).map(m=>{const q=estTot(m.id),cu=custo(m).total;
-    const v31=S.log.filter(l=>l.tipo==="venda"&&l.modeloId===m.id&&diasDesde(l.t)<=30).reduce((a,l)=>a+l.q,0);
-    const cob=v31>0?Math.round(q/(v31/30)):null;
+    const v32=S.log.filter(l=>l.tipo==="venda"&&l.modeloId===m.id&&diasDesde(l.t)<=30).reduce((a,l)=>a+l.q,0);
+    const cob=v32>0?Math.round(q/(v32/30)):null;
     const cs=[...new Set(chavesMod(m.id).map(k=>k.split("|")[2]))].sort();
     const sub=cs.map(c=>`<tr style="background:#faf8f3"><td style="padding-left:26px">${dotCor(c)}${esc(nomeCor(c))}</td>${TAMS.map(t=>`<td><input type="text" inputmode="numeric" data-b="est|${m.id}|${t}|${esc(c)}" value="${est(m.id,t,c)}" style="width:54px"></td>`).join("")}<td class="rt">${TAMS.reduce((a,t)=>a+est(m.id,t,c),0)}</td><td></td><td></td><td></td></tr>`).join("");
     return `<tr><td><span class="dot" style="background:${esc(m.cor)}"></span><b>${esc(m.nome)}</b></td>
@@ -1082,7 +1094,7 @@ function baixa(o){
   const falta=need.filter(([i,q])=>i.qtd<q).map(([i,q])=>`${i.nome}: faltam ${N(q-Math.max(i.qtd,0),2)} ${i.un}`);
   return {m,need,falta};
 }
-function aplicaBaixa(o,b){for(const [i,q] of b.need)i.qtd-=q;o.status="producao";o.tecidoM=b.need[0]?b.need[0][1]:0;log("uso",`Ordem iniciada: ${o.qtd} × ${b.m.nome} (${o.tam}${o.cor?", "+o.cor:""}) — baixa de insumos`,{modeloId:o.modeloId})}
+function aplicaBaixa(o,b){for(const [i,q] of b.need)i.qtd-=q;o.status="producao";o.tecidoM=b.need[0]?b.need[0][1]:0;log("uso",`Ordem iniciada: ${o.qtd} × ${b.m.nome} (${o.tam}${o.cor?", "+o.cor:""}) — baixa de insumos`,{modeloId:o.modeloId,insValor:b.need.reduce((a,[i,q])=>a+q*i.custo,0)})}
 function lerOp(){const m=mod($("#op_m").value),t=$("#op_t").value,q=Math.floor(num($("#op_q").value)),c=$("#op_cor").value;return {m,t,q,c}}
 function opCriar(rapida){
   const {m,t,q,c}=lerOp();if(!m||q<=0){mensagem="Informe a quantidade da ordem.";return render()}
@@ -1215,7 +1227,7 @@ function calcNM(){
 function modeloNM(c){
   const tec=S.insumos.find(i=>i.tipo==="tecido"&&i.cor===NM.cor&&NM.cor)||S.insumos.find(i=>i.tipo==="tecido");
   const lin=S.insumos.find(i=>i.id==="i_linha");
-  return {id:"m_"+uid(),nome:NM.nome.trim()||"Novo modelo",cor:corHex(NM.cor),cm:Math.round(c.cm*10)/10,viesCm:0,viesOn:false,tecidoId:tec?tec.id:"",extra:0,
+  return {id:"m_"+uid(),nome:NM.nome.trim()||"Novo modelo",cor:corHex(NM.cor),cm:Math.round(c.cm*10)/10,viesCm:0,viesOn:false,tecidoId:tec?tec.id:"",extra:0,mo:4,
     precoV:0,precoA:null,mercado:null,est:true,linhas:lin?[{insumoId:lin.id,qtd:1}]:[]};
 }
 
@@ -2116,7 +2128,7 @@ document.addEventListener("click",e=>{
   if(a==="lixRest"){const n=+id,x=(S.lixeira||[])[n];if(x){if(!ins(x.ins.id))S.insumos.push(x.ins);x.linhas.forEach(l=>{const m=mod(l.mid);if(m&&!m.linhas.some(z=>z.insumoId===x.ins.id))m.linhas.push({insumoId:x.ins.id,qtd:l.qtd})});S.lixeira.splice(n,1);mensagem="Insumo restaurado.";salvar();render()}return}
   if(a==="lixLimpa"){S.lixeira=[];salvar();return render()}
   if(a==="restPadrao")return restauraPadrao();
-  if(a==="addMod"){const t=S.insumos.find(i=>i.tipo==="tecido");S.modelos.push({id:"m_"+uid(),nome:"Novo modelo",cor:"#999999",cm:30,viesCm:0,viesOn:false,tecidoId:t?t.id:"",extra:0,precoV:25,precoA:null,mercado:null,linhas:[]});completaFicha(S.modelos[S.modelos.length-1]);salvar();return render()}
+  if(a==="addMod"){const t=S.insumos.find(i=>i.tipo==="tecido");S.modelos.push({id:"m_"+uid(),nome:"Novo modelo",cor:"#999999",cm:30,viesCm:0,viesOn:false,tecidoId:t?t.id:"",extra:0,mo:4,precoV:25,precoA:null,mercado:null,linhas:[]});completaFicha(S.modelos[S.modelos.length-1]);salvar();return render()}
   if(a==="delMod"){S.modelos=S.modelos.filter(m=>m.id!==id);salvar();return render()}
   if(a==="addLin"){const m=mod(id),i=S.insumos.find(x=>x.tipo!=="tecido");if(m&&i)m.linhas.push({insumoId:i.id,qtd:1});salvar();return render()}
   if(a==="delLin"){mod(id).linhas.splice(+k,1);salvar();return render()}
@@ -2124,7 +2136,7 @@ document.addEventListener("click",e=>{
   if(a==="opRapida")return opCriar(true);
   if(a==="opIniciar"){const o=S.ops.find(x=>x.id===id);if(!o)return;const bx=baixa(o);if(bx.falta.length&&opIniciar.forcar!==id){mensagem="Estoque insuficiente ("+bx.falta.join("; ")+"). Clique em Iniciar de novo para continuar mesmo assim.";opIniciar.forcar=id;return render()}opIniciar.forcar=null;aplicaBaixa(o,bx);mensagem="Ordem iniciada: insumos baixados.";salvar();return render()}
   if(a==="opConcluir"){const o=S.ops.find(x=>x.id===id);if(!o)return;const q=Math.max(0,Math.floor(num(($("#opq_"+id)||{}).value)));concluir(o,q);mensagem=`Ordem concluída: ${q} peça(s) no estoque.`;salvar();return render()}
-  if(a==="opCancelar"){const o=S.ops.find(x=>x.id===id);if(o){if(o.status==="producao"){const m=mod(o.modeloId);if(m)for(const [i,q] of necessidade(m,o.tam,o.qtd,o.cor))i.qtd+=q;mensagem="Ordem cancelada e insumos devolvidos ao estoque."}else mensagem="Ordem cancelada.";o.status="cancelada";salvar();render()}return}
+  if(a==="opCancelar"){const o=S.ops.find(x=>x.id===id);if(o){if(o.status==="producao"){const m=mod(o.modeloId);if(m){const nec=necessidade(m,o.tam,o.qtd,o.cor);for(const [i,q] of nec)i.qtd+=q;log("uso",`Ordem cancelada: insumos devolvidos (${m.nome})`,{modeloId:m.id,insValor:-nec.reduce((a,[i,q])=>a+q*i.custo,0)})}mensagem="Ordem cancelada e insumos devolvidos ao estoque."}else mensagem="Ordem cancelada.";o.status="cancelada";salvar();render()}return}
   if(a==="vender")return vender();
   if(a==="metaPlano")return metaPlano(k);
   if(a==="zeraPlano"){S.plano={};salvar();return render()}
