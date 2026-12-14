@@ -151,7 +151,7 @@ body.trancado #bnav{display:none}
 </style>
 </head>
 <body class="trancado">
-<div id="lock"><div class="box"><h2>Abastecimento e financeiro</h2><p>Digite a senha para entrar.</p><div id="lockf"><input type="password" id="lockp" placeholder="Senha" autocomplete="off"><button type="button" id="lockb">Entrar</button></div><div class="err" id="locke"></div><div style="margin-top:18px;font-size:11px;color:#a39d92">v33</div></div></div>
+<div id="lock"><div class="box"><h2>Abastecimento e financeiro</h2><p>Digite a senha para entrar.</p><div id="lockf"><input type="password" id="lockp" placeholder="Senha" autocomplete="off"><button type="button" id="lockb">Entrar</button></div><div class="err" id="locke"></div><div style="margin-top:18px;font-size:11px;color:#a39d92">v34</div></div></div>
 <script>
 /* ============ SENHA DE ENTRADA ============ */
 const SEN0={salt:"34f05c2dfa927fbb54e9e6079072fe96",hash:"3858535b0ab38855a424a9d9f88e7a208b8cd083c1b7d8b30d2e2ee88424c2ae",it:150000};
@@ -205,7 +205,7 @@ function iniciaLock(){
   document.getElementById("lockp").addEventListener("keydown",ev=>{if(ev.key==="Enter"||ev.keyCode===13)tenta(ev)});
 }
 iniciaLock();
-window.addEventListener("error",ev=>{const er=document.getElementById("locke");if(er&&document.body.classList.contains("trancado")&&!er.textContent)er.textContent="Erro no sistema: "+(ev.message||"desconhecido")+" (v33)"});
+window.addEventListener("error",ev=>{const er=document.getElementById("locke");if(er&&document.body.classList.contains("trancado")&&!er.textContent)er.textContent="Erro no sistema: "+(ev.message||"desconhecido")+" (v34)"});
 </script>
 <header><h1>Abastecimento e financeiro das peças</h1><div id="aviso">carregando…</div></header>
 <nav id="nav"></nav>
@@ -416,11 +416,11 @@ function reposicao(i,uso){
 }
 
 /* ============ navegação ============ */
-const TABS=[["painel","Painel"],["insumos","Insumos"],["prontas","Peças prontas"],["modelos","Modelos e preço"],["catalogo","Catálogo"],["novo","Novo molde"],["encaixe","Encaixe de corte"],["pecas","Produção e vendas"],["pedidos","Pedidos"],["receber","A receber"],["pagar","A pagar"],["caixa","Caixa"],["clientes","Clientes"],["planejar","Planejar compra"],["precos","Preços e mercado"],["dados","Dados"]];
+const TABS=[["painel","Painel"],["insumos","Insumos"],["prontas","Peças prontas"],["produzir","Produzir"],["vender","Vender"],["modelos","Modelos e preço"],["catalogo","Catálogo"],["novo","Novo molde"],["encaixe","Encaixe de corte"],["pecas","Produção e vendas"],["pedidos","Pedidos"],["receber","A receber"],["pagar","A pagar"],["caixa","Caixa"],["clientes","Clientes"],["planejar","Planejar compra"],["precos","Preços e mercado"],["dados","Dados"]];
 const IC={painel:'<rect x="4" y="4" width="7" height="9" rx="2"/><rect x="15" y="4" width="7" height="5" rx="2"/><rect x="4" y="16" width="7" height="6" rx="2"/><rect x="15" y="12" width="7" height="10" rx="2"/>',
  estoque:'<path d="M3 9l10-5 10 5v11H3z"/><path d="M9 20v-7h8v7"/>',moldes:'<path d="M5 5h16l-2 7H7z"/><path d="M13 12v9M8 21h10"/>',
  dinheiro:'<circle cx="13" cy="13" r="9"/><path d="M13 7v12M9.5 10.5c0-2 7-2 7 .5s-7 1.5-7 4 7 2.5 7 .5"/>',mais:'<circle cx="6" cy="13" r="1.4"/><circle cx="13" cy="13" r="1.4"/><circle cx="20" cy="13" r="1.4"/>'};
-const AREAS=[["painel","Painel",["painel"]],["estoque","Estoque",["insumos","prontas","pecas","planejar"]],["moldes","Moldes",["modelos","catalogo","novo","encaixe","precos"]],["dinheiro","Dinheiro",["pedidos","clientes","receber","pagar","caixa"]],["mais","Mais",["dados"]]];
+const AREAS=[["painel","Painel",["painel"]],["estoque","Estoque",["insumos","prontas","produzir","pecas","planejar"]],["moldes","Moldes",["modelos","catalogo","novo","encaixe","precos"]],["dinheiro","Dinheiro",["vender","pedidos","clientes","receber","pagar","caixa"]],["mais","Mais",["dados"]]];
 const areaDe=t=>AREAS.find(a=>a[2].includes(t))||AREAS[0];
 const AREA_ULT={};
 function sparkMes(cor){ // linha de entradas acumuladas no mês (caixa)
@@ -438,7 +438,7 @@ function desenhaNav(){
 }
 function render(){
   const y=window.scrollY;
-  const f={painel,insumos:telaInsumos,prontas:telaProntas,modelos:telaModelos,catalogo:telaCatalogo,novo:telaNovo,encaixe:telaEncaixe,pecas:telaPecas,pedidos:telaPedidos,receber:telaReceber,pagar:telaPagar,caixa:telaCaixa,clientes:telaClientes,planejar:telaPlanejar,precos:telaPrecos,dados:telaDados}[tab]||painel;
+  const f={painel,insumos:telaInsumos,prontas:telaProntas,produzir:telaProduzir,vender:telaVender,modelos:telaModelos,catalogo:telaCatalogo,novo:telaNovo,encaixe:telaEncaixe,pecas:telaPecas,pedidos:telaPedidos,receber:telaReceber,pagar:telaPagar,caixa:telaCaixa,clientes:telaClientes,planejar:telaPlanejar,precos:telaPrecos,dados:telaDados}[tab]||painel;
   $("#main").innerHTML=(mensagem&&tab!=="dados"?`<div class="note" style="margin-bottom:12px">${esc(mensagem)}</div>`:"")+f();desenhaNav();
   rotula();
   if(tab==="novo")nmInit();
@@ -473,6 +473,7 @@ function alertas(){
     if(r.liq<0)a.push(["r",`${m.nome} dá prejuízo no varejo (${R(r.liq)} por peça). Preço mínimo: ${R(r.cu+r.rt)} .`]);
     else if(r.mg<S.config.margemAlvo/100-0.005)a.push(["y",`${m.nome}: margem ${P(r.mg)} abaixo da sua meta de ${S.config.margemAlvo}%. Preço sugerido: ${R(sugerido(m))}.`]);
     const d=m.mercado?m.precoV/m.mercado-1:0;if(m.mercado&&d<-0.08)a.push(["g",`${m.nome}: seu preço está ${P(-d)} abaixo do mercado (${R(m.mercado)}). Há espaço para subir.`])}
+  for(const x of prBaixos())a.push([x.q<=0?"r":"y",`Peças de ${x.m.nome} abaixo do mínimo: tem ${x.q} (mínimo ${x.m.estMin}). Veja Estoque → Produzir.`]);
   for(const p of S.pedidos){if(p.status==="cancelado")continue;const sl=pedSaldo(p);
     if(sl>0.005&&p.vence<hoje())a.push(["r",`Pedido ${p.num} (${nomeCli(p.clienteId)}) está atrasado: faltam receber ${R(sl)} desde ${fd(p.vence)}.`]);
     else if(p.status==="aberto"&&p.entrega&&p.entrega<=hoje())a.push(["y",`Pedido ${p.num} (${nomeCli(p.clienteId)}) tem entrega para ${fd(p.entrega)}.`])}
@@ -621,11 +622,12 @@ function painelIndic(parte){
     ${tile("Lucro por peça",R(q?lb/q:lucTab),q?"bruto, média das vendidas":"no preço de tabela",(q?lb/q:lucTab)<0?"r":"ok")}
     ${tile("Saldo em caixa",R(sd),"a pagar "+R(aPagar)+" · a receber "+R(aRec),sd<0?"r":"ok")}
     ${tile("Contas atrasadas",R(atrasoTot),atrasoTot>0?"pagar "+R(atrP)+" · receber "+R(atrR):"nada atrasado",atrasoTot>0?"r":"ok")}
-    ${tile("Peças prontas",String(estQ),"valor a venda "+R(estV),estQ<=0?"y":"ok")}
+    ${tile("Peças prontas",String(estQ),prBaixos().length?prBaixos().length+" modelo(s) abaixo do mínimo":"valor a venda "+R(estV),estQ<=0||prBaixos().length?"y":"ok")}
     ${tile("Tecido em estoque",N(mT,2)+" m",tecComprar?"hora de comprar tecido":"estoque de tecido ok",tecComprar?"y":"ok")}
    </div>
    ${alr.length?`<div style="margin-top:12px;background:rgba(0,0,0,.18);border-radius:14px;padding:10px 12px"><div style="font-size:12px;letter-spacing:.3px;text-transform:uppercase;opacity:.9;margin-bottom:4px">Atenção agora</div>${alr.slice(0,3).map(([c,t])=>`<div style="font-size:13.5px;padding:4px 0;display:flex;gap:7px"><span style="flex:none;margin-top:5px;width:9px;height:9px;border-radius:50%;background:${c==="r"?"#ff8a80":"#ffd666"}"></span><span>${esc(t)}</span></div>`).join("")}${alr.length>3?`<div style="font-size:12px;opacity:.85;margin-top:4px">+ ${alr.length-3} avisos mais abaixo</div>`:""}</div>`:""}
    ${PN.per==="mes"?sparkMes("#fff"):""}
+   <div style="display:flex;gap:8px;margin-top:12px"><button data-a="tab" data-k="vender" style="flex:1;background:#fff;color:#0d5c33;border:none;font-weight:800;padding:12px">+ Nova venda</button><button data-a="tab" data-k="produzir" style="flex:1;background:rgba(255,255,255,.18);color:#fff;border:1.5px solid rgba(255,255,255,.6);font-weight:800;padding:12px">Produzir</button></div>
   </div>
   <div class="hint" style="text-align:center;margin:10px 0 0">↓ role para ver o resumo, o gasto por peça e os demais indicadores</div>`;
   if(parte==="destaque")return destaque;
@@ -793,7 +795,7 @@ function desfazGrupo(e){
   mensagem="Lançamento desfeito"+(grupo.length>1?` (${grupo.length} itens juntos)`:"")+".";salvar();render()}
 function estDesfaz(mid){
   const e=S.log.find(l=>l.mid===mid);if(!e||e.desfeito||/_desfeita$/.test(e.tipo))return;
-  EST.conf=null;PR.conf=null;desfazGrupo(e)}
+  EST.conf=null;PR.conf=null;VD.conf=null;desfazGrupo(e)}
 function padraoFaltando(){const b=seed();return b.insumos.filter(x=>!ins(x.id))}
 function restauraPadrao(){
   const b=seed(),volt=[];
@@ -880,7 +882,7 @@ function telaInsumos(){
    <div class="hint" style="margin-top:6px">Para controlar o tecido por cor, cadastre um insumo para cada cor (ex.: “Ribana preta”, cor Preto). Ao produzir uma peça de uma cor, o tecido sai do estoque daquela cor.</div></div>`;
 }
 
-let PR={filtro:"todos",f:null,edit:null,hist:"",conf:null,hn:12,forcar:false};
+let PR={filtro:"todos",f:null,edit:null,hist:"",conf:null,hn:12,forcar:false,inv:null,lista:{on:false,preco:"n"}};
 function prNivel(m,q){
   const mn=m.estMin||0;
   if(q<=0)return {pct:0,cor:"#d93f2e",txt:"zerado",cl:"r"};
@@ -890,16 +892,16 @@ function prNivel(m,q){
   return {pct,cor:"#2bb673",txt:"ok",cl:"g"}}
 function prMov(m,tipo,t,c,q,o){
   o=o||{};const key=K(m.id,t,c),ant=est(m.id,t,c),mid=uid(),lote=o.baixa?uid():"";
-  const ex={mid,modeloId:m.id,tam:t,cor:c,q,antEst:ant,lote};
+  const ex={mid,modeloId:m.id,tam:t,cor:c,q,antEst:ant,lote:o.lote||lote};if(o.pg)ex.pg=o.pg;if(o.cli)ex.cliId=o.cli;
   const nm=`${m.nome} (${t}${c?", "+c:""})`;
   if(tipo==="entrada"){
     ex.delta=q;S.estoque[key]=ant+q;
     log("producao",`Entrada de ${q} × ${nm} — ${o.baixa?"costurei agora":"já costuradas"}`,ex);
     if(o.baixa)for(const [i,qq] of necessidade(m,t,q,c))registraMov(i,"uso",qq,0,{lote})}
   else if(tipo==="venda"){
-    const cu=custo(m,0,t,c).total;let p=o.p>0?o.p:(o.canal==="a"?precoA(m):m.precoV);const rec=p*q;
+    const cu=custo(m,0,t,c).total;let p=o.p>0?o.p:(o.canal==="a"?precoA(m):m.precoV);const rec=o.rec!=null?o.rec:p*q;
     ex.delta=-q;S.estoque[key]=ant-q;
-    const cx=addCx("entrada",rec,`Venda: ${q} × ${m.nome}`,"Vendas");ex.cxId=cx.id;
+    const cx=addCx("entrada",rec,`Venda${o.pg?" ("+o.pg+")":""}: ${q} × ${m.nome}${o.cli?" — "+nomeCli(o.cli):""}`,"Vendas");ex.cxId=cx.id;
     Object.assign(ex,{receita:rec,custoTotal:cu*q,imposto:rec*S.config.imposto/100,comissao:rec*S.config.comissao/100,canal:o.canal||"v"});
     log("venda",`Vendi ${q} × ${nm} no ${o.canal==="a"?"atacado":"varejo"} a ${R(p)}`,ex)}
   else if(tipo==="saida"){ex.delta=-q;S.estoque[key]=ant-q;log("ajuste",`Saída de ${q} × ${nm}${o.motivo?" — "+o.motivo:""}`,ex)}
@@ -917,7 +919,7 @@ function prOk(){
   PR.f=null;salvar();render()}
 function prCartao(m){
   const q=estTot(m.id),cu=custo(m).total,nv=prNivel(m,q);
-  const v33=S.log.filter(l=>l.tipo==="venda"&&l.modeloId===m.id&&diasDesde(l.t)<=30).reduce((a,l)=>a+l.q,0),cob=v33>0?Math.round(q/(v33/30)):null;
+  const v34=S.log.filter(l=>l.tipo==="venda"&&l.modeloId===m.id&&diasDesde(l.t)<=30).reduce((a,l)=>a+l.q,0),cob=v34>0?Math.round(q/(v34/30)):null;
   const cs=[...new Set(chavesMod(m.id).filter(k=>S.estoque[k]!==0).map(k=>k.split("|")[2]))].sort();
   const grade=cs.length?cs.map(c=>`<div style="display:flex;justify-content:space-between;gap:8px;padding:4px 0;border-top:1px solid var(--line)"><span>${c?dotCor(c)+esc(c):"Sem cor"}</span><span>${TAMS.map(t=>`<span style="margin-left:10px;color:${est(m.id,t,c)<0?"#d93f2e":"inherit"}"><span class="hint">${t}</span> <b>${est(m.id,t,c)}</b></span>`).join("")}</span></div>`).join(""):`<div class="hint">Nenhuma peça em estoque.</div>`;
   const f=PR.f&&PR.f.mid===m.id?PR.f:null;const ativo=k=>f&&f.tipo===k?"sel":"";
@@ -936,7 +938,7 @@ function prCartao(m){
   const ed=PR.edit===m.id?`<div style="margin-top:10px;padding:10px;border:1px solid var(--line);border-radius:12px;background:#faf8f4"><div class="row"><div class="f" style="flex:1 1 140px"><label>Estoque mínimo (peças, todos os tamanhos)</label><input type="text" inputmode="numeric" data-n="1" data-b="mod|${m.id}|estMin" value="${N(m.estMin||0,0)}"></div></div>
    <div class="hint" style="margin-top:4px">Abaixo do mínimo o cartão fica amarelo; abaixo da metade, vermelho.</div><div class="row" style="margin-top:8px"><button data-a="prEdit" data-id="${m.id}">Fechar</button></div></div>`:"";
   return `<div class="card" style="margin-top:10px;padding:14px;border-left:6px solid ${nv.cor}">
-   <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px"><div><div style="font-weight:700;font-size:16px"><span class="dot" style="background:${esc(m.cor)}"></span> ${esc(m.nome)}</div><div class="hint">custo ${R(cu)} · venda ${R(m.precoV)}</div></div>
+   <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px"><div style="display:flex;gap:10px;align-items:flex-start"><div style="width:74px;flex:none">${fotoHtml(m)}</div><div><div style="font-weight:700;font-size:16px"><span class="dot" style="background:${esc(m.cor)}"></span> ${esc(m.nome)}</div><div class="hint">varejo ${R(m.precoV)} · atacado ${R(precoA(m))}</div><div class="hint">custo ${R(cu)} · lucro ${R(res(m,m.precoV,0,false).contrib)}/peça</div></div></div>
     <div style="text-align:right"><div style="font-size:26px;font-weight:800;line-height:1.1" class="${q<0?"bad":""}">${q} <span style="font-size:13px;font-weight:600;color:var(--mut)">peças</span></div><span class="tag ${nv.cl}">${nv.txt}</span></div></div>
    <div style="position:relative;height:10px;border-radius:6px;background:#ece8e0;margin:10px 0 4px"><div style="height:10px;border-radius:6px;background:${nv.cor};width:${Math.max(nv.pct*100,q>0?4:0).toFixed(0)}%"></div>${(m.estMin||0)>0?`<div style="position:absolute;left:50%;top:-3px;width:2px;height:16px;background:#26231f;opacity:.55"></div>`:""}</div>
    <div class="hint" style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px"><span>${cob==null?"sem vendas nos últimos 30 dias":"dura ~"+cob+" dias"}</span><span>${(m.estMin||0)>0?"mínimo "+m.estMin:"sem mínimo definido"}</span><span>a custo ${R(Math.max(q,0)*cu)} · a venda ${R(Math.max(q,0)*m.precoV)}</span></div>
@@ -954,16 +956,202 @@ function telaProntas(){
   const hist=movs.slice(0,PR.hn).map(l=>{const pode=l.mid&&!l.desfeito&&!/_desfeita$/.test(l.tipo),conf=PR.conf===l.mid,feito=l.desfeito||/_desfeita$/.test(l.tipo);
     return `<div style="display:flex;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);${feito?"opacity:.5;text-decoration:line-through":""}"><div style="flex:1"><div style="font-size:14px">${esc(l.desc)}</div><div class="hint">${l.t.slice(8,10)}/${l.t.slice(5,7)} ${l.t.slice(11,16)}</div></div>
     ${pode?(conf?`<button class="sm pri" data-a="prDesfaz" data-id="${l.mid}">Confirmar</button><button class="sm" data-a="prDesfazNao">não</button>`:`<button class="sm" data-a="prDesfaz" data-id="${l.mid}">Desfazer</button>`):""}</div>`}).join("")||`<div class="hint">Nenhum lançamento ainda. Os próximos aparecem aqui.</div>`;
-  return `
+  if(PR.inv)return prInvTela();
+  const baixos=prBaixos();
+  const topoAc=`<div class="row" style="gap:6px;margin-bottom:10px"><button class="pri" data-a="tab" data-k="vender" style="flex:1">+ Nova venda</button><button data-a="tab" data-k="produzir" style="flex:1">Produzir</button></div>
+   <div class="row" style="gap:6px;margin-bottom:10px"><button data-a="prInv" style="flex:1">Contar tudo</button><button data-a="prLista" style="flex:1">Lista de estoque</button></div>
+   ${baixos.length?`<div class="al ${baixos.some(x=>x.q<=0)?"r":"y"}" style="margin-bottom:10px"><b>Estoque baixo:</b> ${baixos.map(x=>esc(x.m.nome)+" ("+x.q+"/"+x.m.estMin+")").join(", ")}. <button class="sm pri" data-a="tab" data-k="produzir" style="margin-left:6px">Ver sugestão</button></div>`:""}`;
+  return topoAc+`
   <div class="card" style="margin-top:0"><div class="grid g2" style="gap:10px"><div><div style="font-size:12px;color:var(--mut);text-transform:uppercase">Peças prontas</div><div style="font-size:28px;font-weight:800">${tot}</div></div><div><div style="font-size:12px;color:var(--mut);text-transform:uppercase">Valor a venda</div><div style="font-size:28px;font-weight:800">${R(vv)}</div><div class="hint">a custo ${R(vc)}</div></div></div>
    <div class="row" style="margin-top:10px;gap:6px;flex-wrap:wrap">${chip("todos","Todos")}${chip("com","Com estoque")}${chip("baixo","Baixo ("+nBaixo+")")}${chip("zero","Zerados")}</div>
    <div class="hint" style="margin-top:8px">Aqui ficam as peças já costuradas, por modelo, tamanho e cor. <b>Entrou</b> = peças novas ou que você já tinha prontas. <b>Vendi</b> lança a venda e a entrada no caixa. <b>Saiu</b> é perda, doação ou amostra. <b>Contei</b> corrige a contagem.</div></div>
+  ${prListaCard()}
   ${lista.map(x=>prCartao(x.m)).join("")||`<div class="hint" style="margin-top:10px">Nenhum modelo neste filtro.</div>`}
   <div class="card" style="margin-top:12px"><h3>Histórico das peças prontas</h3>
    <div class="row"><div class="f" style="flex:1 1 100%"><label>Filtrar por modelo</label><select data-pr="hist"><option value="">Todos</option>${S.modelos.map(m=>`<option value="${m.id}" ${PR.hist===m.id?"selected":""}>${esc(m.nome)}</option>`).join("")}</select></div></div>
    ${hist}${movs.length>PR.hn?`<div class="row" style="margin-top:8px"><button data-a="prMais">Ver mais</button></div>`:""}
    <div class="hint" style="margin-top:8px">“Desfazer” devolve as peças ao estoque anterior (e, numa venda, apaga a entrada no caixa). Se você marcou “costurei agora”, devolve também o tecido e os aviamentos.</div></div>`;
 }
+
+
+/* ============ VENDER (carrinho) ============ */
+let VD={itens:[],f:{mid:"",t:"M",c:"",q:"1",p:""},canal:"v",cli:"",desc:"",pg:"Pix",forcar:false,filtro:"hoje",busca:"",hn:10,conf:null};
+const PGS=["Pix","Dinheiro","Cartão débito","Cartão crédito","Transferência","Outro"];
+const r2=v=>Math.round(v*100)/100;
+function vdPreco(m){return VD.canal==="a"?precoA(m):m.precoV}
+function vdTotais(){const sub=VD.itens.reduce((a,i)=>a+i.p*i.q,0),d=Math.min(Math.max(num(VD.desc),0),sub);return {sub,d,tot:sub-d}}
+function vdAdd(){
+  const f=VD.f,m=mod(f.mid||(S.modelos[0]&&S.modelos[0].id));if(!m){mensagem="Cadastre um modelo antes de vender.";return render()}
+  const q=Math.max(0,Math.floor(num(f.q)));if(q<=0){mensagem="Informe a quantidade.";return render()}
+  const p=num(f.p)>0?num(f.p):vdPreco(m);
+  const ex=VD.itens.find(i=>i.mid===m.id&&i.t===f.t&&i.c===f.c&&Math.abs(i.p-p)<0.005);
+  if(ex)ex.q+=q;else VD.itens.push({mid:m.id,t:f.t,c:f.c,q,p});
+  VD.f.q="1";VD.f.p="";VD.forcar=false;mensagem="";render()}
+function vdOk(){
+  if(!VD.itens.length){mensagem="Adicione pelo menos uma peça à venda.";return render()}
+  const soma={};for(const i of VD.itens){const k=K(i.mid,i.t,i.c);soma[k]=(soma[k]||0)+i.q}
+  const falta=Object.keys(soma).filter(k=>{const [mid,t,c]=k.split("|");return est(mid,t,c)<soma[k]});
+  if(falta.length&&!VD.forcar){VD.forcar=true;mensagem="Falta estoque em: "+falta.map(k=>{const [mid,t,c]=k.split("|"),m=mod(mid);return `${m?m.nome:"?"} (${t}${c?", "+c:""}): tem ${est(mid,t,c)}, venda ${soma[k]}`}).join("; ")+". Toque em Finalizar venda de novo para lançar mesmo assim (o estoque fica negativo).";return render()}
+  VD.forcar=false;
+  const T=vdTotais(),fator=T.sub>0?T.tot/T.sub:1,lote=uid();let acum=0;
+  VD.itens.forEach((i,ix)=>{const m=mod(i.mid);if(!m)return;
+    const rec=ix===VD.itens.length-1?r2(T.tot-acum):r2(i.p*i.q*fator);acum+=rec;
+    prMov(m,"venda",i.t,i.c,i.q,{p:rec/i.q,rec,canal:VD.canal,lote,pg:VD.pg,cli:VD.cli})});
+  mensagem=`Venda registrada: ${R(T.tot)} (${VD.itens.reduce((a,i)=>a+i.q,0)} peças).`;
+  VD.itens=[];VD.desc="";VD.conf=null;salvar();render()}
+function vdGrupos(){
+  const per=VD.filtro,h=hoje(),mes=h.slice(0,7),b=VD.busca.trim().toLowerCase();
+  const ls=S.log.filter(l=>(l.tipo==="venda"||l.tipo==="venda_desfeita")&&(per==="tudo"||(per==="hoje"?l.t.slice(0,10)===h:l.t.slice(0,7)===mes)));
+  const mapa=new Map();for(const l of ls){const k=l.lote||l.mid||l.t+l.desc;if(!mapa.has(k))mapa.set(k,[]);mapa.get(k).push(l)}
+  let gs=[...mapa.values()].map(g=>({ls:g,t:g[0].t,tot:g.reduce((a,l)=>a+l.receita,0),q:g.reduce((a,l)=>a+l.q,0),feita:g.every(l=>l.tipo==="venda_desfeita"),pode:g.every(l=>l.mid&&l.tipo==="venda"),cli:g[0].cliId?nomeCli(g[0].cliId):"",pg:g[0].pg||""}));
+  if(b)gs=gs.filter(g=>(g.cli+" "+g.pg+" "+g.ls.map(l=>l.desc).join(" ")).toLowerCase().includes(b));
+  return gs.reverse()}
+function telaVender(){
+  const f=VD.f,mid=f.mid||(S.modelos[0]?S.modelos[0].id:""),m=mod(mid),T=vdTotais();
+  const optM=S.modelos.map(x=>`<option value="${x.id}" ${x.id===mid?"selected":""}>${esc(x.nome)} — ${estTot(x.id)} em estoque</option>`).join("");
+  const optT=TAMS.map(t=>`<option ${t===f.t?"selected":""}>${t}</option>`).join("");
+  const dispo=m?est(m.id,f.t,f.c):0;
+  const lucro=VD.itens.reduce((a,i)=>{const mm=mod(i.mid);return a+(mm?(i.p*i.q*(T.sub>0?T.tot/T.sub:1))*(1-taxas())-custo(mm,0,i.t,i.c).total*i.q:0)},0);
+  const carrinho=VD.itens.length?VD.itens.map((i,ix)=>{const mm=mod(i.mid),tem=est(i.mid,i.t,i.c);
+    return `<div style="display:flex;gap:8px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)"><div style="flex:1"><div style="font-weight:700">${mm?esc(mm.nome):"?"} <span class="hint" style="font-weight:400">${i.t}${i.c?" · "+esc(i.c):""}</span></div><div class="hint">${i.q} × ${R(i.p)}${tem<i.q?` · <span class="bad">só tem ${tem} em estoque</span>`:""}</div></div><div style="font-weight:800">${R(i.q*i.p)}</div><button class="sm" data-a="vdDel" data-id="${ix}">tirar</button></div>`}).join(""):`<div class="hint" style="padding:6px 0">Nenhuma peça na venda ainda. Escolha acima e toque em “Adicionar à venda”.</div>`;
+  const gs=vdGrupos(),totH=gs.filter(g=>!g.feita).reduce((a,g)=>a+g.tot,0),qH=gs.filter(g=>!g.feita).reduce((a,g)=>a+g.q,0);
+  const chip=(k,n)=>`<button data-a="vdFiltro" data-k="${k}" class="${VD.filtro===k?"sel":""}" style="padding:7px 14px">${n}</button>`;
+  const hist=gs.slice(0,VD.hn).map(g=>{const mid1=g.ls[0].mid,conf=VD.conf===mid1;
+    return `<div style="padding:10px 0;border-bottom:1px solid var(--line);${g.feita?"opacity:.5;text-decoration:line-through":""}">
+     <div style="display:flex;justify-content:space-between;gap:8px"><div><b>${R(g.tot)}</b> <span class="hint">· ${g.q} peça${g.q>1?"s":""}${g.pg?" · "+esc(g.pg):""}</span></div><div class="hint">${g.t.slice(8,10)}/${g.t.slice(5,7)} ${g.t.slice(11,16)}</div></div>
+     <div class="hint">${g.cli?esc(g.cli)+" · ":""}${g.ls.map(l=>{const mm=mod(l.modeloId);return `${l.q} × ${mm?esc(mm.nome):"?"} (${l.tam||"M"}${l.cor?", "+esc(l.cor):""})`}).join(" · ")}</div>
+     ${g.pode?`<div class="row" style="margin-top:6px">${conf?`<button class="sm pri" data-a="vdDesfaz" data-id="${mid1}">Confirmar desfazer</button><button class="sm" data-a="vdDesfazNao">não</button>`:`<button class="sm" data-a="vdDesfaz" data-id="${mid1}">Desfazer venda</button>`}</div>`:""}</div>`}).join("")||`<div class="hint" style="padding:8px 0">Nenhuma venda neste filtro.</div>`;
+  return `
+  <div class="card" style="margin-top:0"><h3 style="margin:0 0 8px">Nova venda</h3>
+   <div class="row"><div class="f" style="flex:1 1 100%"><label>Peça</label><select data-vd="mid">${optM}</select></div></div>
+   <div class="row" style="margin-top:6px"><div class="f" style="flex:1 1 70px"><label>Tamanho</label><select data-vd="t">${optT}</select></div>
+    <div class="f" style="flex:1 1 130px"><label>Cor</label><select data-vd="c">${optCores(f.c)}</select></div>
+    <div class="f" style="flex:1 1 70px"><label>Qtd.</label><input type="text" inputmode="numeric" data-vd="q" value="${esc(f.q)}"></div>
+    <div class="f" style="flex:1 1 100px"><label>Preço unit.</label><input type="text" inputmode="decimal" data-vd="p" value="${esc(f.p)}" placeholder="${m?N(vdPreco(m),2):""}"></div></div>
+   <div class="hint" style="margin-top:4px">${m?`Tem ${dispo} em estoque nesse tamanho e cor.`:""}</div>
+   <div class="row" style="margin-top:8px"><button class="pri" data-a="vdAdd" style="flex:1">+ Adicionar à venda</button></div></div>
+  <div class="card" style="margin-top:12px"><h3 style="margin:0">Peças desta venda</h3>${carrinho}
+   <div class="row" style="margin-top:10px"><div class="f" style="flex:1 1 120px"><label>Canal</label><select data-vd="canal"><option value="v" ${VD.canal==="v"?"selected":""}>Varejo</option><option value="a" ${VD.canal==="a"?"selected":""}>Atacado</option></select></div>
+    <div class="f" style="flex:1 1 130px"><label>Pagamento</label><select data-vd="pg">${PGS.map(x=>`<option ${VD.pg===x?"selected":""}>${x}</option>`).join("")}</select></div></div>
+   <div class="row" style="margin-top:6px"><div class="f" style="flex:2 1 160px"><label>Cliente</label><select data-vd="cli"><option value="">Cliente avulso</option>${S.clientes.map(c=>`<option value="${c.id}" ${VD.cli===c.id?"selected":""}>${esc(c.nome)}</option>`).join("")}</select></div>
+    <div class="f" style="flex:1 1 100px"><label>Desconto (R$)</label><input type="text" inputmode="decimal" data-vd="desc" value="${esc(VD.desc)}" placeholder="0,00"></div></div>
+   <div style="margin-top:12px;padding:12px;border-radius:14px;background:#e8f5ee;border:1px solid #bfe3cf">
+    <div style="display:flex;justify-content:space-between"><span>Subtotal</span><span>${R(T.sub)}</span></div>
+    ${T.d>0?`<div style="display:flex;justify-content:space-between"><span>Desconto</span><span>-${R(T.d)}</span></div>`:""}
+    <div style="display:flex;justify-content:space-between;font-size:26px;font-weight:800;color:#0d5c33;margin-top:4px"><span>Total</span><span>${R(T.tot)}</span></div>
+    <div class="hint" style="margin-top:2px">Lucro estimado ${R(lucro)} (já descontando custo, mão de obra, impostos e comissão)</div></div>
+   <div class="row" style="margin-top:10px"><button class="pri" data-a="vdOk" style="flex:1;font-size:17px;padding:13px">Finalizar venda</button></div></div>
+  <div class="card" style="margin-top:12px"><h3 style="margin:0 0 6px">Histórico de vendas</h3>
+   <div class="row" style="gap:6px;flex-wrap:wrap">${chip("hoje","Hoje")}${chip("mes","Este mês")}${chip("tudo","Tudo")}</div>
+   <div class="row" style="margin-top:8px"><div class="f" style="flex:1 1 100%"><label>Buscar (cliente, peça, pagamento)</label><input type="text" data-vd="busca" value="${esc(VD.busca)}" placeholder="ex.: Maria"></div></div>
+   <div class="hint" style="margin-top:6px"><b>${gs.filter(g=>!g.feita).length}</b> venda(s) · <b>${qH}</b> peças · <b>${R(totH)}</b></div>
+   ${hist}${gs.length>VD.hn?`<div class="row" style="margin-top:8px"><button data-a="vdMais">Ver mais</button></div>`:""}
+   <div class="hint" style="margin-top:8px">“Desfazer venda” devolve as peças ao estoque e apaga a entrada no caixa. Vendas antigas, feitas antes desta tela, não têm o botão.</div></div>`;
+}
+
+/* ============ REABASTECER PEÇAS (produzir) ============ */
+let RB={dias:30,sel:{},qtd:{},extras:[],f:{mid:"",t:"M",c:"",q:""},forcar:false};
+function rbSugere(){
+  const lim=Date.now()-90*864e5,out=[];
+  for(const m of S.modelos){
+    const vs=S.log.filter(l=>l.tipo==="venda"&&l.modeloId===m.id&&new Date(l.t).getTime()>=lim);
+    const v90=vs.reduce((a,l)=>a+l.q,0),prim=vs.length?Math.min(...vs.map(l=>new Date(l.t).getTime())):Date.now();
+    const dd=Math.min(90,Math.max(7,(Date.now()-prim)/864e5)),ritmo=v90/dd,tot=estTot(m.id);
+    const alvo=Math.max(m.estMin||0,Math.ceil(ritmo*RB.dias));
+    if(alvo<=0||tot>=alvo)continue;
+    const w={};for(const l of vs){const k=(l.tam||"M")+"|"+(l.cor||"");w[k]=(w[k]||0)+l.q}
+    if(!Object.keys(w).length){w["P|"]=0.25;w["M|"]=0.5;w["G|"]=0.25}
+    const sw=Object.values(w).reduce((a,b)=>a+b,0),cob=ritmo>0?tot/ritmo:(tot>0?999:0);
+    for(const [k,pw] of Object.entries(w)){const [t,c]=k.split("|"),alvoK=Math.ceil(alvo*pw/sw),falta=alvoK-est(m.id,t,c);
+      if(falta>0)out.push({id:K(m.id,t,c),m,t,c,q:falta,cob,motivo:(m.estMin&&tot<=m.estMin)?"abaixo do mínimo":(tot<=0?"sem estoque":"estoque baixo para "+RB.dias+" dias")})}}
+  out.sort((a,b)=>a.cob-b.cob||(a.m.nome<b.m.nome?-1:1));
+  for(const e of RB.extras){const m=mod(e.mid);if(m)out.push({id:"x|"+e.id,m,t:e.t,c:e.c,q:e.q,cob:9999,motivo:"adicionada por você",extra:e})}
+  return out}
+const rbQ=l=>{const v=RB.qtd[l.id];return v!=null&&v!==""?Math.max(0,Math.floor(num(v))):l.q};
+const rbOn=l=>RB.sel[l.id]!==false;
+function rbNecessidade(ls){const mp={};for(const l of ls){if(!rbOn(l))continue;const q=rbQ(l);if(q<=0)continue;for(const [i,n] of necessidade(l.m,l.t,q,l.c))mp[i.id]=(mp[i.id]||0)+n}return mp}
+function rbAjusta(ls){ // reduz quantidades para caber no estoque de insumos, na ordem de prioridade
+  const resto={};S.insumos.forEach(i=>resto[i.id]=Math.max(i.qtd,0));
+  for(const l of ls){if(!rbOn(l))continue;let q=rbQ(l);
+    while(q>0){const nec=necessidade(l.m,l.t,q,l.c);if(nec.every(([i,n])=>n<=resto[i.id]+1e-9))break;q--}
+    RB.qtd[l.id]=String(q);for(const [i,n] of necessidade(l.m,l.t,q,l.c))resto[i.id]-=n}}
+function rbIniciar(){
+  const ls=rbSugere().filter(l=>rbOn(l)&&rbQ(l)>0);
+  if(!ls.length){mensagem="Marque pelo menos uma peça com quantidade.";return render()}
+  const nec=rbNecessidade(ls),falta=Object.entries(nec).filter(([id,n])=>ins(id)&&ins(id).qtd+1e-9<n).map(([id,n])=>`${ins(id).nome}: faltam ${N(n-Math.max(ins(id).qtd,0),2)} ${ins(id).un}`);
+  if(falta.length&&!RB.forcar){RB.forcar=true;mensagem="Insumo insuficiente ("+falta.join("; ")+"). Toque em Iniciar produção de novo para continuar mesmo assim (o estoque do insumo fica negativo até você lançar a compra) ou use Ajustar ao tecido.";return render()}
+  RB.forcar=false;let n=0;
+  for(const l of ls){const o={id:"o_"+uid(),modeloId:l.m.id,tam:l.t,cor:l.c,qtd:rbQ(l),status:"planejada",criada:agora()};const b=baixa(o);aplicaBaixa(o,b);S.ops.push(o);n++;if(l.extra)RB.extras=RB.extras.filter(e=>e!==l.extra)}
+  RB.sel={};RB.qtd={};mensagem=`${n} ordem(ns) de produção iniciada(s): tecido e aviamentos já saíram do estoque. Quando terminar de costurar, toque em Concluir.`;salvar();render()}
+function telaProduzir(){
+  const ls=rbSugere(),nec=rbNecessidade(ls),h=hoje();
+  const falt=Object.entries(nec).map(([id,n])=>({i:ins(id),n})).filter(x=>x.i).map(x=>({...x,tem:Math.max(x.i.qtd,0),falta:Math.max(0,x.n-Math.max(x.i.qtd,0))}));
+  const faltam=falt.filter(x=>x.falta>1e-9),custoFalta=faltam.reduce((a,x)=>a+x.falta*x.i.custo,0);
+  const totPecas=ls.filter(rbOn).reduce((a,l)=>a+rbQ(l),0);
+  const opts=S.modelos.map(m=>`<option value="${m.id}" ${m.id===(RB.f.mid||S.modelos[0].id)?"selected":""}>${esc(m.nome)}</option>`).join("");
+  const abertas=S.ops.filter(o=>o.status==="producao"||o.status==="planejada");
+  const linhas=ls.map(l=>{const q=rbQ(l),on=rbOn(l),n2=necessidade(l.m,l.t,q,l.c),tec=n2[0]&&n2[0][0].tipo==="tecido"?n2[0]:null;
+    const ok=n2.every(([i,n])=>n<=Math.max(i.qtd,0)+1e-9);
+    return `<div style="padding:10px 0;border-bottom:1px solid var(--line);${on?"":"opacity:.55"}">
+     <div style="display:flex;gap:10px;align-items:center"><input type="checkbox" data-rb="sel|${esc(l.id)}" data-chk="1" ${on?"checked":""} style="width:22px;height:22px;flex:none">
+      <div style="flex:1"><div style="font-weight:700"><span class="dot" style="background:${esc(l.m.cor)}"></span> ${esc(l.m.nome)} <span class="hint" style="font-weight:400">${l.t}${l.c?" · "+esc(l.c):""}</span></div>
+       <div class="hint">${esc(l.motivo)} · tem ${est(l.m.id,l.t,l.c)}${tec?` · tecido ${N(tec[1],2)} m`:""} ${on&&q>0&&!ok?`<span class="bad">· insumo não basta</span>`:""}</div></div>
+      <div style="width:70px"><input type="text" inputmode="numeric" data-rb="qtd|${esc(l.id)}" value="${q}" style="text-align:center;font-weight:800"></div></div></div>`}).join("")||`<div class="hint" style="padding:8px 0">Nenhuma sugestão agora: o estoque cobre o período escolhido. Defina o estoque mínimo em Peças prontas, ou registre vendas para o app calcular o ritmo.</div>`;
+  const insTab=falt.length?falt.map(x=>`<div style="display:flex;justify-content:space-between;gap:8px;padding:5px 0;font-size:14px"><span>${esc(x.i.nome)}</span><span>precisa <b>${N(x.n,2)}</b> · tem ${N(x.tem,2)} ${esc(x.i.un)} ${x.falta>1e-9?`<b class="bad">· faltam ${N(x.falta,2)}</b>`:`<b class="ok">· ok</b>`}</span></div>`).join(""):`<div class="hint">Marque peças para ver o consumo de insumos.</div>`;
+  const andamento=abertas.length?abertas.map(o=>{const m=mod(o.modeloId);if(!m)return"";
+    return `<div style="padding:10px 0;border-bottom:1px solid var(--line)"><div style="display:flex;justify-content:space-between;gap:8px"><b>${esc(m.nome)} <span class="hint" style="font-weight:400">${o.tam}${o.cor?" · "+esc(o.cor):""}</span></b><span class="tag ${o.status==="producao"?"y":""}">${o.status==="producao"?"em produção":"planejada"}</span></div>
+     <div class="row" style="margin-top:6px;gap:6px;align-items:center">${o.status==="planejada"?`<button class="sm pri" data-a="opIniciar" data-id="${o.id}">Iniciar (baixa insumos)</button>`:`<span class="hint">saíram boas:</span><input type="text" inputmode="numeric" id="opq_${o.id}" value="${o.qtd}" style="width:64px;text-align:center"><button class="sm pri" data-a="opConcluir" data-id="${o.id}">Concluir</button>`}<button class="sm" data-a="opCancelar" data-id="${o.id}">cancelar</button></div></div>`}).join(""):`<div class="hint">Nenhuma ordem em andamento.</div>`;
+  return `
+  <div class="card" style="margin-top:0;background:linear-gradient(160deg,#1f8f57,#14663d);color:#fff;border:none"><div style="font-size:16px;font-weight:800">O que costurar agora</div>
+   <div style="font-size:13.5px;opacity:.95;margin-top:2px">O app compara o estoque com o ritmo de vendas e o mínimo de cada modelo e sugere as peças por tamanho e cor.</div>
+   <div class="row" style="margin-top:10px;align-items:center;gap:8px"><span style="font-size:13.5px">Cobrir</span><input type="text" inputmode="numeric" data-rb="dias" value="${RB.dias}" style="width:64px;text-align:center;font-weight:800;color:#0d3b24;background:#fff"><span style="font-size:13.5px">dias de vendas</span></div></div>
+  <div class="card" style="margin-top:12px"><h3 style="margin:0 0 2px">Sugestão (${ls.filter(rbOn).length} ${ls.filter(rbOn).length===1?"linha":"linhas"} · ${totPecas} peça${totPecas===1?"":"s"})</h3>
+   <div class="hint">Desmarque o que não quer fazer e ajuste as quantidades.</div>${linhas}
+   <div class="row" style="margin-top:10px;gap:6px"><div class="f" style="flex:1 1 100%"><label>Adicionar outra peça</label><select data-rb="fm">${opts}</select></div></div>
+   <div class="row" style="margin-top:6px"><div class="f" style="flex:1 1 70px"><select data-rb="ft">${TAMS.map(t=>`<option ${RB.f.t===t?"selected":""}>${t}</option>`).join("")}</select></div><div class="f" style="flex:1 1 120px"><select data-rb="fc">${optCores(RB.f.c)}</select></div><div class="f" style="flex:1 1 70px"><input type="text" inputmode="numeric" data-rb="fq" value="${esc(RB.f.q)}" placeholder="qtd."></div><button class="sm" data-a="rbAdd">Adicionar</button></div></div>
+  <div class="card" style="margin-top:12px;border-left:6px solid ${faltam.length?"#d93f2e":"#2bb673"}"><h3 style="margin:0 0 4px">O tecido e os aviamentos dão?</h3>
+   ${faltam.length?`<div class="bad" style="font-weight:700;margin-bottom:4px">Faltam insumos para tudo isso. Comprar cerca de ${R(custoFalta)}.</div>`:(falt.length?`<div class="ok" style="font-weight:700;margin-bottom:4px">Tudo certo: os insumos em estoque bastam.</div>`:"")}
+   ${insTab}
+   <div class="row" style="margin-top:10px;gap:6px">${faltam.length?`<button data-a="rbAjusta" style="flex:1">Ajustar ao tecido que tenho</button>`:""}<button class="pri" data-a="rbIniciar" style="flex:1;font-size:16px;padding:12px">Iniciar produção</button></div>
+   <div class="hint" style="margin-top:6px">Ao iniciar, tecido e aviamentos saem do estoque. Quando terminar de costurar, toque em <b>Concluir</b> abaixo e as peças entram no estoque de peças prontas.</div></div>
+  <div class="card" style="margin-top:12px"><h3 style="margin:0 0 4px">Em produção</h3>${andamento}${abertas.some(o=>o.status==="producao")?`<div class="row" style="margin-top:8px"><button class="pri" data-a="rbConcluiTodas">Concluir todas (como planejado)</button></div>`:""}</div>`;
+}
+
+/* ============ PEÇAS PRONTAS: inventário, lista, alerta ============ */
+function prBaixos(){return S.modelos.filter(m=>(m.estMin||0)>0&&estTot(m.id)<=m.estMin).map(m=>({m,q:estTot(m.id)}))}
+function prInvTela(){
+  const inv=PR.inv;
+  const blocos=S.modelos.map(m=>{
+    let cs=[...new Set(chavesMod(m.id).map(k=>k.split("|")[2]).concat(inv.extra[m.id]||[]))];if(!cs.length)cs=[""];cs.sort();
+    const livres=S.cores.filter(c=>!cs.includes(c));
+    return `<div class="card" style="margin-top:10px;padding:12px"><div style="font-weight:700"><span class="dot" style="background:${esc(m.cor)}"></span> ${esc(m.nome)} <span class="hint" style="font-weight:400">no sistema: ${estTot(m.id)}</span></div>
+     ${cs.map(c=>`<div style="display:flex;align-items:center;gap:6px;padding:6px 0;border-top:1px solid var(--line)"><div style="flex:1;font-size:14px">${c?dotCor(c)+esc(c):"Sem cor"}</div>${TAMS.map(t=>{const k=K(m.id,t,c);return `<div style="width:62px;text-align:center"><div class="hint" style="font-size:11px">${t}</div><input type="text" inputmode="numeric" data-pr="inv|${esc(k)}" value="${esc(inv.vals[k]!=null?inv.vals[k]:"")}" placeholder="${est(m.id,t,c)}" style="text-align:center;width:100%"></div>`}).join("")}</div>`).join("")}
+     ${livres.length||!cs.includes("")?`<div class="row" style="margin-top:6px"><select data-pr="invcor|${m.id}"><option value="">+ incluir outra cor</option>${!cs.includes("")?`<option value="__sem">Sem cor</option>`:""}${livres.map(c=>`<option>${esc(c)}</option>`).join("")}</select></div>`:""}</div>`}).join("");
+  const n=Object.entries(inv.vals).filter(([k,v])=>{if(v===""||v==null)return false;const [mid,t,c]=k.split("|");return Math.max(0,Math.floor(num(v)))!==est(mid,t,c)}).length;
+  return `<div class="card" style="margin-top:0;background:linear-gradient(160deg,#1f8f57,#14663d);color:#fff;border:none"><div style="font-size:16px;font-weight:800">Inventário: contar todas as peças</div>
+   <div style="font-size:13.5px;opacity:.95;margin-top:2px">Conte as peças da prateleira e digite nas caixas. O número cinza é o que o sistema acha que tem. Deixe em branco o que não mudou.</div></div>
+   ${blocos}
+   <div class="card" style="margin-top:12px"><div class="hint" style="margin-bottom:8px"><b>${n}</b> diferença(s) para corrigir.</div><div class="row"><button class="pri" data-a="prInvOk" style="flex:1">Aplicar contagem</button><button data-a="prInvCancela">Cancelar</button></div></div>`}
+function prInvOk(){
+  const inv=PR.inv;if(!inv)return;const lote=uid();let n=0;
+  for(const [k,v] of Object.entries(inv.vals)){if(v===""||v==null)continue;const [mid,t,c]=k.split("|"),m=mod(mid);if(!m)continue;const q=Math.max(0,Math.floor(num(v)));if(q===est(mid,t,c))continue;prMov(m,"ajuste",t,c,q,{lote});n++}
+  PR.inv=null;mensagem=n?`Inventário aplicado: ${n} correção(ões). Se errou, use Desfazer no histórico (desfaz o inventário inteiro).`:"Nenhuma diferença encontrada. Estoque confere!";salvar();render()}
+function prListaTxt(){
+  const pr=PR.lista.preco,d=hoje().split("-").reverse().join("/"),out=[`Estoque de peças — ${d}`,""];
+  for(const m of S.modelos){const q=estTot(m.id);if(q<=0)continue;
+    const preco=pr==="v"?" · "+R(m.precoV):pr==="a"?" · "+R(precoA(m)):"";
+    out.push(`${m.nome}: ${TAMS.map(t=>t+" "+estTam(m.id,t)).join(" · ")} (total ${q})${preco}`);
+    const cs=[...new Set(chavesMod(m.id).map(k=>k.split("|")[2]))].filter(c=>c&&qEst(m.id,"",c)>0).sort();
+    for(const c of cs)out.push(`   ${c}: ${TAMS.map(t=>t+" "+est(m.id,t,c)).join(" · ")}`)}
+  if(out.length===2)out.push("Nenhuma peça em estoque.");
+  out.push("",`Total: ${S.modelos.reduce((a,m)=>a+Math.max(estTot(m.id),0),0)} peças`);return out.join("\n")}
+function prListaCard(){
+  const L=PR.lista;if(!L.on)return "";
+  return `<div class="card" style="margin-top:12px"><h3 style="margin:0 0 6px">Lista de estoque</h3>
+   <div class="row"><div class="f" style="flex:1 1 100%"><label>Mostrar preço</label><select data-pr="listapreco"><option value="n" ${L.preco==="n"?"selected":""}>Sem preço</option><option value="v" ${L.preco==="v"?"selected":""}>Preço de varejo</option><option value="a" ${L.preco==="a"?"selected":""}>Preço de atacado</option></select></div></div>
+   <textarea id="lista_txt" readonly style="width:100%;min-height:190px;margin-top:8px;font-size:14px;border:1px solid var(--line);border-radius:10px;padding:8px">${esc(prListaTxt())}</textarea>
+   <div class="row" style="margin-top:8px;gap:6px"><button class="pri" data-a="prCompartilha" style="flex:1">Compartilhar</button><button data-a="prCopia" style="flex:1">Copiar</button><button data-a="prImprime" style="flex:1">Imprimir</button></div>
+   <div class="row" style="margin-top:6px"><button class="lnk" data-a="prLista">fechar lista</button></div></div>`}
 
 /* ============ NOTA FISCAL POR FOTO ============ */
 let NOTA={busy:false,msg:"",forn:"",data:"",itens:null,pg:"ja",ven:""};
@@ -1084,8 +1272,8 @@ function telaPecas(){
   const copt=optCores("");
   const semEst=S.modelos.filter(m=>chavesMod(m.id).length===0);
   const linhas=S.modelos.filter(m=>chavesMod(m.id).length>0).map(m=>{const q=estTot(m.id),cu=custo(m).total;
-    const v33=S.log.filter(l=>l.tipo==="venda"&&l.modeloId===m.id&&diasDesde(l.t)<=30).reduce((a,l)=>a+l.q,0);
-    const cob=v33>0?Math.round(q/(v33/30)):null;
+    const v34=S.log.filter(l=>l.tipo==="venda"&&l.modeloId===m.id&&diasDesde(l.t)<=30).reduce((a,l)=>a+l.q,0);
+    const cob=v34>0?Math.round(q/(v34/30)):null;
     const cs=[...new Set(chavesMod(m.id).map(k=>k.split("|")[2]))].sort();
     const sub=cs.map(c=>`<tr style="background:#faf8f3"><td style="padding-left:26px">${dotCor(c)}${esc(nomeCor(c))}</td>${TAMS.map(t=>`<td><input type="text" inputmode="numeric" data-b="est|${m.id}|${t}|${esc(c)}" value="${est(m.id,t,c)}" style="width:54px"></td>`).join("")}<td class="rt">${TAMS.reduce((a,t)=>a+est(m.id,t,c),0)}</td><td></td><td></td><td></td></tr>`).join("");
     return `<tr><td><span class="dot" style="background:${esc(m.cor)}"></span><b>${esc(m.nome)}</b></td>
@@ -1129,7 +1317,7 @@ function opCriar(rapida){
 }
 function concluir(o,q){
   o.status="concluida";o.qtdReal=q;o.fim=agora();S.estoque[K(o.modeloId,o.tam,o.cor)]=est(o.modeloId,o.tam,o.cor)+q;
-  const m=mod(o.modeloId);log("producao",`Produzi ${q} × ${m.nome} (${o.tam}${o.cor?", "+o.cor:""}) — usou ${N(o.tecidoM||0,2)} m de tecido`,{modeloId:o.modeloId,q,tam:o.tam});
+  const m=mod(o.modeloId);log("producao",`Produzi ${q} × ${m.nome} (${o.tam}${o.cor?", "+o.cor:""}) — usou ${N(o.tecidoM||0,2)} m de tecido`,{modeloId:o.modeloId,q,tam:o.tam,cor:o.cor,delta:q});
 }
 function vender(){
   const m=mod($("#vd_m").value),t=$("#vd_t").value,cor=$("#vd_cor").value,q=Math.floor(num($("#vd_q").value)),c=$("#vd_c").value;
@@ -2118,6 +2306,24 @@ document.addEventListener("click",e=>{
 
     if(NM.cor&&!S.cores.includes(NM.cor))S.cores.push(NM.cor);S.modelos.push(m);log("ajuste",`Novo modelo cadastrado pela foto: ${m.nome} (${N(m.cm,1)} cm de tecido por peça)`);
     NM.pecas=[];NM.atual=[];NM.cal=[];NM.cal4=[];NM.rect=0;NM.rectImg=null;NM.orig=null;NM.bmp=null;NM.nome="";NM.preco=0;mensagem=`Modelo “${m.nome}” cadastrado. Confira a ficha em Modelos e preço e produza em Produção e vendas.`;S.config.tabAtual="modelos";tab="modelos";salvar();window.scrollTo(0,0);return render()}
+  if(a==="vdAdd")return vdAdd();
+  if(a==="vdDel"){VD.itens.splice(+id,1);VD.forcar=false;return render()}
+  if(a==="vdOk")return vdOk();
+  if(a==="vdFiltro"){VD.filtro=k;VD.hn=10;return render()}
+  if(a==="vdMais"){VD.hn+=15;return render()}
+  if(a==="vdDesfaz"){if(VD.conf===id)return estDesfaz(id);VD.conf=id;return render()}
+  if(a==="vdDesfazNao"){VD.conf=null;return render()}
+  if(a==="prInv"){PR.inv={vals:{},extra:{}};PR.f=null;window.scrollTo(0,0);return render()}
+  if(a==="prInvCancela"){PR.inv=null;return render()}
+  if(a==="prInvOk")return prInvOk();
+  if(a==="prLista"){PR.lista.on=!PR.lista.on;return render()}
+  if(a==="prCopia"){const t=$("#lista_txt");if(t){t.select();try{navigator.clipboard.writeText(t.value);mensagem="Lista copiada."}catch(x){mensagem="Selecione o texto e copie."}}return render()}
+  if(a==="prCompartilha"){const tx=prListaTxt();if(navigator.share){navigator.share({title:"Estoque de peças",text:tx}).catch(()=>{})}else{try{navigator.clipboard.writeText(tx);mensagem="Seu aparelho não abre o compartilhar aqui; copiei a lista para você colar no WhatsApp."}catch(x){mensagem="Use o botão Copiar."}render()}return}
+  if(a==="prImprime"){const tx=prListaTxt();let w=null;try{w=window.open("","_blank")}catch(x){}if(w){w.document.write("<pre style='font:16px/1.5 system-ui;white-space:pre-wrap'>"+tx.replace(/&/g,"&amp;").replace(/</g,"&lt;")+"</pre>");w.document.close();w.focus();w.print()}else{mensagem="Aqui o navegador bloqueia a impressão. Use Compartilhar ou Copiar e imprima de outro app.";render()}return}
+  if(a==="rbAjusta"){rbAjusta(rbSugere());mensagem="Quantidades ajustadas ao tecido e aviamentos que você tem.";RB.forcar=false;return render()}
+  if(a==="rbAdd"){const f=RB.f,mid=f.mid||(S.modelos[0]&&S.modelos[0].id),q=Math.max(0,Math.floor(num(f.q)));if(!mid||q<=0){mensagem="Informe a quantidade da peça a adicionar.";return render()}RB.extras.push({id:uid(),mid,t:f.t,c:f.c,q});RB.f.q="";return render()}
+  if(a==="rbIniciar")return rbIniciar();
+  if(a==="rbConcluiTodas"){let n=0;for(const o of S.ops.filter(x=>x.status==="producao")){concluir(o,o.qtd);n+=o.qtd}mensagem=`${n} peça(s) entraram no estoque de peças prontas.`;salvar();return render()}
   if(a==="pnAl"){PN.al=!PN.al;return render()}
   if(a==="pnPer"){PN.per=k;return render()}
   if(a==="prFiltro"){PR.filtro=k;return render()}
@@ -2187,7 +2393,22 @@ document.addEventListener("change",e=>{
       else if(f==="conj"){bl.conj=Math.max(0,Math.floor(num(t.value)));bl.qp={}}
       else if(f==="qp"){bl.qp=bl.qp||{};bl.qp[p[2]]=Math.max(0,Math.floor(num(t.value)))}}}
     ENC_R=null;salvar();return render()}
+  if(t.dataset.vd){const f=t.dataset.vd;
+    if(f==="canal"){VD.canal=t.value;VD.forcar=false;return render()}
+    if(f==="mid"||f==="t"||f==="c"){VD.f[f]=t.value;return render()}
+    if(f==="q"||f==="p"){VD.f[f]=t.value;return}
+    if(f==="busca"){VD.busca=t.value;VD.hn=10;return render()}
+    VD[f]=t.value;if(f==="desc"||f==="cli"||f==="pg")return render();return}
+  if(t.dataset.rb){const f=t.dataset.rb;
+    if(f==="dias"){RB.dias=Math.max(1,Math.floor(num(t.value))||30);return render()}
+    if(f.startsWith("sel|")){RB.sel[f.slice(4)]=t.checked;RB.forcar=false;return render()}
+    if(f.startsWith("qtd|")){RB.qtd[f.slice(4)]=t.value;RB.forcar=false;return render()}
+    if(f==="fm"){RB.f.mid=t.value;return}if(f==="ft"){RB.f.t=t.value;return}if(f==="fc"){RB.f.c=t.value;return}if(f==="fq"){RB.f.q=t.value;return}
+    return}
   if(t.dataset.pr){const f=t.dataset.pr;
+    if(f.startsWith("inv|")&&PR.inv){PR.inv.vals[f.slice(4)]=t.value;return}
+    if(f.startsWith("invcor|")&&PR.inv){const mid=f.slice(7),c=t.value==="__sem"?"":t.value;if(t.value!==""){(PR.inv.extra[mid]=PR.inv.extra[mid]||[]).push(c);return render()}return}
+    if(f==="listapreco"){PR.lista.preco=t.value;return render()}
     if(f==="hist"){PR.hist=t.value;PR.hn=12;return render()}
     if(PR.f){PR.f[f]=t.dataset.chk?t.checked:t.value;if(["t","c","canal","baixa"].includes(f)||(f==="q"&&PR.f.baixa))return render()}
     return}
